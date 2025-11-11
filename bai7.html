@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng Hợp Tất Cả Bài Tập JavaScript</title>
+    <!-- Tải Tailwind CSS để tạo giao diện đẹp và responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Định dạng chung */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .container {
+            max-width: 1000px;
+        }
+        .exercise-card {
+            border: 1px solid #e0e7ff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .exercise-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .table-input td {
+            padding: 8px;
+            vertical-align: middle;
+        }
+        .input-text {
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: 100%;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+    </style>
+
+    <script>
+        // --- CÁC HÀM CHỨC NĂNG JAVASCRIPT ---
+        
+        // Helper function: Hiển thị thông báo kết quả (thay thế cho alert/confirm)
+        function showMessage(elementId, message, isError = false) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = message;
+            el.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'hidden');
+            el.classList.add(isError ? 'bg-red-100', 'text-red-800' : 'bg-green-100', 'text-green-800');
+            
+            // Tự động ẩn sau 5 giây
+            setTimeout(() => {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+            }, 5000);
+        }
+
+        /**
+         * BÀI TẬP 1 (PHIẾU 8): Đếm số lần xuất hiện của ký tự 'a' trong chuỗi.
+         * Tên hàm: DemKyTuA
+         */
+        function DemKyTuA() {
+            // Lấy chuỗi nhập vào từ input có id 'chuoi_bai1'
+            const str = document.getElementById('chuoi_bai1').value;
+            let count = 0;
+
+            // Vòng lặp duyệt qua từng ký tự của chuỗi
+            for (let i = 0; i < str.length; i++) {
+                // Chuyển ký tự về chữ thường để đếm cả 'a' và 'A'
+                if (str.charAt(i).toLowerCase() === 'a') {
+                    count++;
+                }
+            }
+            
+            // Hiển thị kết quả vào input có id 'ketqua_bai1'
+            document.getElementById('ketqua_bai1').value = count;
+            showMessage('msg_bai1', `Đã đếm xong! Có ${count} ký tự 'a' (hoặc 'A') trong chuỗi.`);
+        }
+
+        /**
+         * BÀI TẬP 1 (PHIẾU 7): Viết chương trình kiểm tra chuỗi nhập vào có chứa "Web" hay không.
+         * Tên hàm: KiemTraWeb
+         */
+        function KiemTraWeb() {
+            // Lấy chuỗi nhập vào từ input có id 'chuoi_bai7_1'
+            const xau = document.getElementById('chuoi_bai7_1').value;
+            // Biểu thức chính quy: tìm kiếm chuỗi "Web" (phân biệt hoa thường)
+            const regex = /Web/; 
+            let ketQuaElement = document.getElementById('ketqua_bai7_1');
+
+            if (regex.test(xau)) {
+                // Nếu tìm thấy
+                ketQuaElement.value = "Trong chuỗi có chữ Web";
+                showMessage('msg_bai7_1', 'Tìm thấy từ "Web"!');
+            } else {
+                // Nếu không tìm thấy
+                ketQuaElement.value = "Trong chuỗi không có chữ Web";
+                showMessage('msg_bai7_1', 'Không tìm thấy từ "Web"!', true);
+            }
+        }
+
+        /**
+         * BÀI TẬP 2: Viết chương trình đếm xem chuỗi được nhập vào có bao nhiêu ký tự là chữ cái.
+         * Tên hàm: DemKyTuChuCai
+         */
+        function DemKyTuChuCai() {
+            // Lấy chuỗi nhập vào từ input có id 'chuoi_bai2'
+            const str = document.getElementById('chuoi_bai2').value;
+            let count = 0;
+
+            // Biểu thức chính quy: tìm tất cả các ký tự là chữ cái (a-z và A-Z)
+            const matches = str.match(/[a-zA-Z]/g);
+
+            if (matches) {
+                count = matches.length;
+            }
+            
+            // Hiển thị kết quả vào input có id 'ketqua_bai2'
+            document.getElementById('ketqua_bai2').value = count;
+            showMessage('msg_bai2', `Đã đếm xong! Có ${count} ký tự chữ cái trong chuỗi.`);
+        }
+
+        /**
+         * BÀI TẬP 3a: Đếm số từ trong câu (từ ngăn cách bởi 1+ khoảng trắng).
+         * Tên hàm: DemTu
+         */
+        function DemTu() {
+            // Lấy câu nhập vào từ input có id 'cau_bai3'
+            const sentence = document.getElementById('cau_bai3').value.trim();
+            
+            // Nếu chuỗi rỗng sau khi trim, số từ là 0
+            if (sentence === "") {
+                document.getElementById('sotu_bai3').value = 0;
+                showMessage('msg_bai3', 'Câu rỗng, số từ là 0.');
+                return;
+            }
+
+            // Biểu thức chính quy: tìm kiếm các từ (chuỗi ký tự không phải khoảng trắng)
+            // Thay thế tất cả các khoảng trắng liên tiếp bằng một khoảng trắng duy nhất, rồi tách chuỗi
+            const words = sentence.replace(/\s+/g, ' ').split(' ');
+            const wordCount = words.length;
+
+            document.getElementById('sotu_bai3').value = wordCount;
+            showMessage('msg_bai3', `Đã đếm xong! Có ${wordCount} từ trong câu.`);
+        }
+
+        /**
+         * BÀI TẬP 3b: Chuẩn hóa câu. (Không ký tự trắng đầu/cuối, giữa các từ chỉ có 1 khoảng trắng,
+         * ký tự đầu câu viết hoa, còn lại viết thường).
+         * Tên hàm: ChuanHoaCau
+         */
+        function ChuanHoaCau() {
+            // Lấy câu nhập vào từ input có id 'cau_bai3'
+            let sentence = document.getElementById('cau_bai3').value;
+            
+            // 1. Loại bỏ khoảng trắng thừa ở đầu/cuối và thay thế 1+ khoảng trắng giữa các từ bằng 1 khoảng trắng
+            sentence = sentence.trim().replace(/\s+/g, ' ');
+
+            if (sentence === "") {
+                document.getElementById('cau_chuanhoa_bai3').value = "";
+                showMessage('msg_bai3', 'Câu sau khi chuẩn hóa là chuỗi rỗng.', true);
+                return;
+            }
+
+            // 2. Chuyển tất cả về chữ thường
+            sentence = sentence.toLowerCase();
+
+            // 3. Viết hoa ký tự đầu tiên
+            sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+
+            document.getElementById('cau_chuanhoa_bai3').value = sentence;
+            showMessage('msg_bai3', 'Đã chuẩn hóa câu thành công!');
+        }
+
+        /**
+         * BÀI TẬP 4: Viết chương trình JavaScript để trích lấy phần id (trước '@') của email.
+         * Tên hàm: TrichLayIdEmail
+         */
+        function TrichLayIdEmail() {
+            // Lấy email nhập vào từ input có id 'email_bai4'
+            const email = document.getElementById('email_bai4').value.trim();
+            
+            // Biểu thức chính quy: tìm kiếm bất kỳ ký tự nào (.*?) cho đến khi gặp ký tự '@'
+            const regex = /^(.*?)(?=@)/;
+            const match = email.match(regex);
+            
+            let id = "";
+
+            if (match && match[1]) {
+                // match[1] chứa nội dung của nhóm bắt giữ đầu tiên (phần trước @)
+                id = match[1];
+                showMessage('msg_bai4', `Đã trích xuất ID: ${id}`);
+            } else {
+                // Nếu không tìm thấy ký tự '@' hoặc chuỗi rỗng
+                id = "Không tìm thấy ID hợp lệ";
+                showMessage('msg_bai4', 'Email không hợp lệ. Vui lòng kiểm tra lại.', true);
+            }
+            
+            // Hiển thị kết quả vào input có id 'id_bai4'
+            document.getElementById('id_bai4').value = id;
+        }
+
+        /**
+         * BÀI TẬP 5: Viết chương trình JavaScript bỏ các ký tự đặc biệt trong chuỗi.
+         * Chỉ giữ lại chữ cái và chữ số.
+         * Tên hàm: BoKyTuDacBiet
+         */
+        function BoKyTuDacBiet() {
+            // Lấy chuỗi nhập vào từ input có id 'chuoi_bai5'
+            const str = document.getElementById('chuoi_bai5').value;
+            
+            // Biểu thức chính quy: thay thế bất kỳ ký tự nào KHÔNG phải chữ cái (a-z, A-Z) và chữ số (0-9)
+            // bằng chuỗi rỗng.
+            const cleanedStr = str.replace(/[^a-zA-Z0-9]/g, '');
+            
+            // Hiển thị kết quả vào input có id 'ketqua_bai5'
+            document.getElementById('ketqua_bai5').value = cleanedStr;
+            showMessage('msg_bai5', 'Đã chuẩn hóa chuỗi, loại bỏ ký tự đặc biệt.');
+        }
+
+        /**
+         * BÀI TẬP 6: Viết hàm kiểm tra số lượng kí tự 1 và kí tự 2 của chuỗi nhập vào có bằng nhau hay không.
+         * Tên hàm: KiemTraSoLuongKyTu
+         */
+        function KiemTraSoLuongKyTu() {
+            // Lấy dữ liệu từ inputs
+            const str = document.getElementById('chuoi_bai6').value;
+            const char1 = document.getElementById('ky_tu_1_bai6').value.charAt(0); // Lấy ký tự đầu tiên
+            const char2 = document.getElementById('ky_tu_2_bai6').value.charAt(0); // Lấy ký tự đầu tiên
+
+            if (!char1 || !char2) {
+                document.getElementById('ketqua_bai6').value = "Lỗi: Cần nhập 2 ký tự.";
+                showMessage('msg_bai6', 'Vui lòng nhập đủ 2 ký tự cần so sánh.', true);
+                return;
+            }
+
+            let count1 = 0;
+            let count2 = 0;
+
+            // Đếm số lần xuất hiện của char1 và char2 (không phân biệt hoa thường)
+            const lowerStr = str.toLowerCase();
+            const lowerChar1 = char1.toLowerCase();
+            const lowerChar2 = char2.toLowerCase();
+
+            for (let i = 0; i < str.length; i++) {
+                const current = lowerStr.charAt(i);
+                if (current === lowerChar1) {
+                    count1++;
+                } else if (current === lowerChar2) {
+                    count2++;
+                }
+            }
+            
+            let result;
+            if (count1 === count2) {
+                result = `Kết quả: ${char1} xuất hiện ${count1} lần, ${char2} xuất hiện ${count2} lần. Số lượng bằng nhau (TRUE).`;
+                showMessage('msg_bai6', `Số lượng của '${char1}' và '${char2}' bằng nhau (${count1}).`);
+            } else {
+                result = `Kết quả: ${char1} xuất hiện ${count1} lần, ${char2} xuất hiện ${count2} lần. Số lượng KHÔNG bằng nhau (FALSE).`;
+                showMessage('msg_bai6', `Số lượng của '${char1}' và '${char2}' khác nhau (${count1} vs ${count2}).`, true);
+            }
+
+            document.getElementById('ketqua_bai6').value = result;
+        }
+
+        /**
+         * BÀI TẬP 7: Kiểm tra xem các ký tự của chuỗi 1 có thể sắp xếp thành chuỗi 2 hay không.
+         * (Tức là hai chuỗi là hoán vị của nhau, có cùng ký tự và số lượng).
+         * Tên hàm: KiemTraHoanVi
+         */
+        function KiemTraHoanVi() {
+            // Lấy dữ liệu từ inputs
+            const str1 = document.getElementById('chuoi_1_bai7').value.trim();
+            const str2 = document.getElementById('chuoi_2_bai7').value.trim();
+            
+            // 1. Kiểm tra độ dài: Nếu khác nhau thì chắc chắn không phải hoán vị
+            if (str1.length !== str2.length) {
+                document.getElementById('ketqua_bai7').value = "false (Độ dài khác nhau)";
+                showMessage('msg_bai7', 'Hai chuỗi có độ dài khác nhau nên không phải hoán vị.', true);
+                return;
+            }
+
+            // 2. Chuyển về mảng, sắp xếp, rồi so sánh
+            // Sử dụng localeCompare để đảm bảo so sánh chuỗi đúng
+            const sortedStr1 = str1.split('').sort().join('');
+            const sortedStr2 = str2.split('').sort().join('');
+
+            const isAnagram = sortedStr1 === sortedStr2;
+            
+            document.getElementById('ketqua_bai7').value = isAnagram ? "true" : "false";
+            showMessage('msg_bai7', isAnagram ? 'Hai chuỗi là hoán vị của nhau (true).' : 'Hai chuỗi KHÔNG phải hoán vị của nhau (false).', !isAnagram);
+        }
+
+        /**
+         * BÀI TẬP 8: Tìm ký tự dài nhất (xuất hiện nhiều nhất) trong chuỗi và vị trí đầu tiên của nó.
+         * Tên hàm: TimKyTuDaiNhat
+         */
+        function TimKyTuDaiNhat() {
+            // Lấy chuỗi nhập vào
+            const str = document.getElementById('chuoi_bai8').value;
+            
+            if (str.length === 0) {
+                document.getElementById('ketqua_bai8').value = "Chuỗi rỗng, không có ký tự nào.";
+                showMessage('msg_bai8', 'Chuỗi rỗng.', true);
+                return;
+            }
+
+            // Map để lưu trữ số lần xuất hiện của từng ký tự
+            const charCount = {};
+            let maxCount = 0;
+            let mostFrequentChar = '';
+            let firstIndex = -1;
+
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                charCount[char] = (charCount[char] || 0) + 1;
+
+                // Cập nhật ký tự xuất hiện nhiều nhất
+                if (charCount[char] > maxCount) {
+                    maxCount = charCount[char];
+                    mostFrequentChar = char;
+                    firstIndex = str.indexOf(char); // Vị trí đầu tiên của ký tự này
+                }
+            }
+
+            const result = `Ký tự xuất hiện nhiều nhất: '${mostFrequentChar}' (Số lần: ${maxCount}). Vị trí đầu tiên: ${firstIndex}.`;
+            document.getElementById('ketqua_bai8').value = result;
+            showMessage('msg_bai8', `Đã tìm xong! Ký tự: '${mostFrequentChar}', ${maxCount} lần.`);
+        }
+
+        /**
+         * BÀI TẬP 9: Nhập vào mảng 1 chiều dạng số, sau đó tính và in ra tổng giá trị của tất cả các phần tử.
+         * (Sử dụng hàm Tong() đã có sẵn trong ảnh chụp)
+         * Tên hàm: Tong
+         */
+        function Tong() {
+            // Lấy chuỗi số nhập vào (ví dụ: "1,3,5")
+            const st = document.getElementById('dayso_bai9').value;
+            // Tách chuỗi thành mảng các chuỗi số dựa trên dấu phẩy
+            const mang = st.split(',');
+            let tong = 0;
+
+            // Lặp qua mảng, chuyển mỗi phần tử sang số nguyên và cộng dồn
+            for (let i = 0; i < mang.length; i++) {
+                // Sử dụng parseInt để đảm bảo là số nguyên
+                const so = parseInt(mang[i].trim());
+                // Kiểm tra nếu là một số hợp lệ thì mới cộng
+                if (!isNaN(so)) {
+                    tong += so;
+                }
+            }
+            
+            // Hiển thị kết quả vào input có id 'ketqua_bai9'
+            document.getElementById('ketqua_bai9').value = tong;
+            showMessage('msg_bai9', `Tính tổng thành công! Tổng là: ${tong}.`);
+        }
+
+        /**
+         * BÀI TẬP 10: Viết chương trình nhập vào một mảng 1 chiều, sau đó in ra theo thứ tự ngược lại.
+         * Tên hàm: DaoNguocMang
+         */
+        function DaoNguocMang() {
+            // Lấy chuỗi số nhập vào (ví dụ: "4,2,3,7,9")
+            const st = document.getElementById('dayso_bai10').value;
+            // Tách chuỗi thành mảng
+            const mang = st.split(',').map(item => item.trim());
+            
+            // Đảo ngược mảng (sử dụng phương thức reverse() có sẵn)
+            const mangDaoNguoc = [...mang].reverse();
+
+            // Chuyển mảng đã đảo ngược thành chuỗi để hiển thị
+            const result = mangDaoNguoc.join(', ');
+            
+            // Hiển thị kết quả vào input có id 'ketqua_bai10'
+            document.getElementById('ketqua_bai10').value = result;
+            showMessage('msg_bai10', `Đã đảo ngược mảng: ${result}.`);
+        }
+
+        /**
+         * BÀI TẬP 11: Sắp xếp mảng số nguyên theo chiều giảm dần.
+         * Tên hàm: SapXepGiamDan
+         */
+        function SapXepGiamDan() {
+            // Lấy chuỗi số nhập vào (ví dụ: "3,1,5,2,4")
+            const st = document.getElementById('dayso_bai11').value;
+            
+            // Tách chuỗi, loại bỏ khoảng trắng, chuyển sang số
+            const mangSo = st.split(',')
+                             .map(item => parseInt(item.trim()))
+                             .filter(num => !isNaN(num)); // Loại bỏ các giá trị không phải là số
+
+            // Sắp xếp mảng theo thứ tự GIẢM DẦN (a - b là tăng dần, b - a là giảm dần)
+            mangSo.sort((a, b) => b - a);
+
+            // Chuyển mảng đã sắp xếp thành chuỗi để hiển thị
+            const result = mangSo.join(', ');
+
+            // Hiển thị kết quả vào input có id 'ketqua_bai11'
+            document.getElementById('ketqua_bai11').value = result;
+            showMessage('msg_bai11', `Đã sắp xếp mảng giảm dần: ${result}.`);
+        }
+
+        // --- CÁC BÀI TẬP TỪ PHIẾU BÀI TẬP 9-11 (BÀI TẬP VỀ XỬ LÝ SỰ KIỆN DOM) ---
+
+        /**
+         * BÀI TẬP 8 (DOM): Xử lý sự kiện nút Ẩn và Hiện cho hộp màu.
+         * Tên hàm: AnHopMau, HienHopMau
+         */
+        function AnHopMau() {
+            document.getElementById('hop_mau_bai8').style.display = 'none';
+            showMessage('msg_bai8_dom', 'Hộp màu đã được Ẩn.');
+        }
+
+        function HienHopMau() {
+            document.getElementById('hop_mau_bai8').style.display = 'block';
+            showMessage('msg_bai8_dom', 'Hộp màu đã được Hiện.');
+        }
+
+        /**
+         * BÀI TẬP 9 (DOM): Xử lý sự kiện cho nút Thay đổi (chuyển chữ hoa và màu đỏ).
+         * Tên hàm: ThayDoiVanBan
+         */
+        function ThayDoiVanBan() {
+            const el = document.getElementById('van_ban_bai9');
+            el.textContent = el.textContent.toUpperCase(); // Chuyển chữ hoa
+            el.style.color = 'red'; // Chuyển màu đỏ
+            showMessage('msg_bai9_dom', 'Văn bản đã được thay đổi!');
+        }
+
+        /**
+         * BÀI TẬP 10 (DOM): Đổi màu hộp khi di chuột vào (mouse over) và trở lại màu trắng khi di chuột ra (mouse out).
+         * Tên hàm: DoiMauHover (cho sự kiện onmouseover và onmouseout)
+         */
+        function DoiMauHover(color) {
+            const box = document.getElementById('hop_mau_bai10');
+            box.style.backgroundColor = color;
+            if (color === 'white') {
+                showMessage('msg_bai10_dom', 'Màu đã trở lại trắng.');
+            } else {
+                showMessage('msg_bai10_dom', `Màu hộp đã chuyển sang ${color}.`);
+            }
+        }
+
+        /**
+         * BÀI TẬP 11 (DOM): Hiển thị thời gian hiện tại khi click nút Cập nhật.
+         * Tên hàm: CapNhatThoiGian
+         */
+        function CapNhatThoiGian() {
+            const now = new Date();
+            // Định dạng theo yêu cầu: M/D/YYYY H:MM:SS PM/AM
+            const dateString = now.toLocaleDateString('en-US'); // Ví dụ: 11/11/2025
+            const timeString = now.toLocaleTimeString('en-US', {hour12: true}); // Ví dụ: 8:06:41 PM
+            
+            const displayTime = `${dateString} ${timeString}`;
+            
+            const el = document.getElementById('thoi_gian_bai11');
+            el.textContent = displayTime;
+            el.style.color = 'gold'; // Màu vàng theo yêu cầu
+            showMessage('msg_bai11_dom', 'Thời gian đã được cập nhật!');
+        }
+    </script>
+</head>
+
+<body class="p-8 bg-gray-50">
+
+    <header class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-indigo-700">TỔNG HỢP CÁC BÀI TẬP JAVASCRIPT & DOM</h1>
+        <p class="text-gray-600">Tất cả các bài tập đã được tổng hợp trong file này với đầy đủ HTML/CSS (Tailwind) và JavaScript có chú thích.</p>
+    </header>
+
+    <div class="container mx-auto space-y-8">
+
+        <!-- --- BÀI TẬP 1 (PHIẾU BÀI TẬP LỚP 8) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 1: Đếm Ký Tự 'A' trong Chuỗi</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết chương trình đếm xem chuỗi được nhập vào từ bàn phím có bao nhiêu ký tự 'a' (không phân biệt hoa/thường).</p>
+            <div id="msg_bai1" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai1" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label>
+                    <input type="text" id="chuoi_bai1" value="Chào các bạn anh em" class="input-text w-2/3" placeholder="Nhập chuỗi tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai1" class="w-1/3 font-medium text-gray-700">Số ký tự 'a' trong chuỗi:</label>
+                    <input type="text" id="ketqua_bai1" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemKyTuA()">Đếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai1').value=''; document.getElementById('ketqua_bai1').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP 1 (PHIẾU GIAO BÀI TẬP 7) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 1 (Regex): Kiểm tra từ "Web"</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết chương trình sử dụng Regular Expression (Regex) để kiểm tra chuỗi nhập vào có xuất hiện chữ "Web" hay không.</p>
+            <div id="msg_bai7_1" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai7_1" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label>
+                    <input type="text" id="chuoi_bai7_1" value="Chào mừng đến Website của chúng tôi" class="input-text w-2/3" placeholder="Nhập chuỗi tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai7_1" class="w-1/3 font-medium text-gray-700">Kết quả:</label>
+                    <input type="text" id="ketqua_bai7_1" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraWeb()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai7_1').value=''; document.getElementById('ketqua_bai7_1').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 2 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 2: Đếm Ký Tự là Chữ Cái</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết chương trình đếm xem chuỗi được nhập vào có bao nhiêu ký tự là chữ cái (a-z, A-Z).</p>
+            <div id="msg_bai2" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai2" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label>
+                    <input type="text" id="chuoi_bai2" value="var st=abc123@com" class="input-text w-2/3" placeholder="Nhập chuỗi tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai2" class="w-1/3 font-medium text-gray-700">Số ký tự chữ cái:</label>
+                    <input type="text" id="ketqua_bai2" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemKyTuChuCai()">Đếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai2').value=''; document.getElementById('ketqua_bai2').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 3 (Đếm từ và Chuẩn hóa câu) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 3: Đếm từ và Chuẩn hóa câu</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> a. Đếm số từ. b. Chuẩn hóa câu (ký tự đầu viết hoa, không khoảng trắng đầu/cuối, giữa các từ chỉ 1 khoảng trắng).</p>
+            <div id="msg_bai3" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="cau_bai3" class="w-1/3 font-medium text-gray-700">Câu nhập vào:</label>
+                    <input type="text" id="cau_bai3" value=" ví  dụ  mừng  đã  có. " class="input-text w-2/3" placeholder="Nhập câu tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="sotu_bai3" class="w-1/3 font-medium text-gray-700">Số từ:</label>
+                    <input type="text" id="sotu_bai3" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex items-center">
+                    <label for="cau_chuanhoa_bai3" class="w-1/3 font-medium text-gray-700">Câu đã chuẩn hóa:</label>
+                    <input type="text" id="cau_chuanhoa_bai3" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemTu()">Đếm từ</button>
+                    <button class="btn-primary" onclick="ChuanHoaCau()">Xuất câu (Chuẩn hóa)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 4 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 4: Trích Lấy ID Email</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết chương trình JavaScript cho phép trích lấy phần id (trước ký tự '@') trong email.</p>
+            <div id="msg_bai4" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="email_bai4" class="w-1/3 font-medium text-gray-700">Nhập Email:</label>
+                    <input type="text" id="email_bai4" value="rayy@example.com" class="input-text w-2/3" placeholder="Nhập email tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="id_bai4" class="w-1/3 font-medium text-gray-700">ID là:</label>
+                    <input type="text" id="id_bai4" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TrichLayIdEmail()">Tách ID</button>
+                    <button class="btn-secondary" onclick="document.getElementById('email_bai4').value=''; document.getElementById('id_bai4').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 5 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 5: Bỏ Ký Tự Đặc Biệt</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết chương trình JavaScript bỏ các ký tự đặc biệt trong chuỗi (chỉ giữ lại chữ cái và chữ số).</p>
+            <div id="msg_bai5" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai5" class="w-1/3 font-medium text-gray-700">Nhập chuỗi Ban đầu:</label>
+                    <input type="text" id="chuoi_bai5" value="\^!1+2/3*2:2-3/4*^1" class="input-text w-2/3" placeholder="Nhập chuỗi tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai5" class="w-1/3 font-medium text-gray-700">Chuỗi sau khi bỏ KT đặc biệt:</label>
+                    <input type="text" id="ketqua_bai5" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="BoKyTuDacBiet()">Chuẩn hóa</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai5').value=''; document.getElementById('ketqua_bai5').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 6 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 6: Kiểm tra Số Lượng Ký Tự</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Viết hàm kiểm tra số lượng kí tự 1 và kí tự 2 của chuỗi nhập vào có bằng nhau hay không (không phân biệt hoa/thường).</p>
+            <div id="msg_bai6" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai6" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi:</label>
+                    <input type="text" id="chuoi_bai6" value="st='hoc Java that vi dieu'" class="input-text w-2/3" placeholder="Nhập chuỗi tại đây">
+                </div>
+                <div class="flex items-center">
+                    <label for="ky_tu_1_bai6" class="w-1/3 font-medium text-gray-700">Ký tự 1 (ví dụ: h):</label>
+                    <input type="text" id="ky_tu_1_bai6" value="h" class="input-text w-2/3" maxlength="1">
+                </div>
+                <div class="flex items-center">
+                    <label for="ky_tu_2_bai6" class="w-1/3 font-medium text-gray-700">Ký tự 2 (ví dụ: a):</label>
+                    <input type="text" id="ky_tu_2_bai6" value="a" class="input-text w-2/3" maxlength="1">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai6" class="w-1/3 font-medium text-gray-700">Kết quả:</label>
+                    <input type="text" id="ketqua_bai6" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraSoLuongKyTu()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai6').value=''; document.getElementById('ketqua_bai6').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP 7 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 7: Kiểm tra Chuỗi Hoán Vị (Anagram)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Kiểm tra xem các ký tự của chuỗi 1 có thể sắp xếp để tạo thành chuỗi 2 hay không.</p>
+            <div id="msg_bai7" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_1_bai7" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi 1 (ví dụ: "abcd"):</label>
+                    <input type="text" id="chuoi_1_bai7" value="abcd" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="chuoi_2_bai7" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi 2 (ví dụ: "cbad"):</label>
+                    <input type="text" id="chuoi_2_bai7" value="cbad" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai7" class="w-1/3 font-medium text-gray-700">Kết quả:</label>
+                    <input type="text" id="ketqua_bai7" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraHoanVi()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_1_bai7').value=''; document.getElementById('chuoi_2_bai7').value=''; document.getElementById('ketqua_bai7').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP 8 --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 8: Tìm Ký Tự Xuất Hiện Nhiều Nhất</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Tìm ký tự xuất hiện nhiều nhất trong chuỗi và vị trí xuất hiện đầu tiên của nó (chú ý: nếu có nhiều ký tự giống nhau thì chọn ký tự tìm thấy đầu tiên).</p>
+            <div id="msg_bai8" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="chuoi_bai8" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi:</label>
+                    <input type="text" id="chuoi_bai8" value="st1='abcdebcda'" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai8" class="w-1/3 font-medium text-gray-700">Thông báo kết quả:</label>
+                    <input type="text" id="ketqua_bai8" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TimKyTuDaiNhat()">Tìm kiếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai8').value=''; document.getElementById('ketqua_bai8').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 9 (Tính Tổng Mảng) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 9: Tính Tổng Giá Trị Mảng Số</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập vào mảng 1 chiều dạng số (ngăn cách bởi dấu phẩy), tính và in ra tổng giá trị của tất cả các phần tử.</p>
+            <div id="msg_bai9" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="dayso_bai9" class="w-1/3 font-medium text-gray-700">Nhập dãy số (vd: 1,3,5):</label>
+                    <input type="text" id="dayso_bai9" value="1, 3, 5, 7, 9" class="input-text w-2/3" placeholder="Nhập các số cách nhau bởi dấu phẩy">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai9" class="w-1/3 font-medium text-gray-700">Tổng dãy số:</label>
+                    <input type="text" id="ketqua_bai9" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="Tong()">Tính Tổng</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai9').value=''; document.getElementById('ketqua_bai9').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 10 (Đảo Ngược Mảng) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 10: In Mảng Ngược Lại</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập vào mảng 1 chiều, sau đó in ra theo thứ tự ngược lại giá trị các phần tử của mảng đó (vd: [4,2,3] -> 3,2,4).</p>
+            <div id="msg_bai10" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="dayso_bai10" class="w-1/3 font-medium text-gray-700">Nhập mảng (vd: 4,2,3,7,9):</label>
+                    <input type="text" id="dayso_bai10" value="4,2,3,7,9" class="input-text w-2/3" placeholder="Nhập các phần tử cách nhau bởi dấu phẩy">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai10" class="w-1/3 font-medium text-gray-700">Mảng đảo ngược:</label>
+                    <input type="text" id="ketqua_bai10" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DaoNguocMang()">Đảo Ngược</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai10').value=''; document.getElementById('ketqua_bai10').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 11 (Sắp Xếp Mảng Giảm Dần) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 11: Sắp Xếp Mảng Giảm Dần</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Sắp xếp các phần tử của mảng số nguyên theo chiều giảm dần (vd: [3,1,5,2,4] -> 5,4,3,2,1).</p>
+            <div id="msg_bai11" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="dayso_bai11" class="w-1/3 font-medium text-gray-700">Nhập mảng (vd: 3,1,5,2,4):</label>
+                    <input type="text" id="dayso_bai11" value="3,1,5,2,4" class="input-text w-2/3" placeholder="Nhập các số cách nhau bởi dấu phẩy">
+                </div>
+                <div class="flex items-center">
+                    <label for="ketqua_bai11" class="w-1/3 font-medium text-gray-700">Mảng sắp xếp giảm dần:</label>
+                    <input type="text" id="ketqua_bai11" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="SapXepGiamDan()">Sắp xếp</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai11').value=''; document.getElementById('ketqua_bai11').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 8 (DOM) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 8 (DOM): Ẩn Hiện Hộp Màu</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Xử lý sự kiện nút Ẩn và Hiện (Dùng DOM để thay đổi thuộc tính `display`).</p>
+            <div id="msg_bai8_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <div id="hop_mau_bai8" class="w-32 h-32 bg-purple-500 border-4 border-purple-800 rounded-lg shadow-lg"></div>
+                <div class="space-x-4">
+                    <button class="btn-primary bg-red-500 hover:bg-red-600" onclick="AnHopMau()">Ẩn</button>
+                    <button class="btn-primary bg-green-500 hover:bg-green-600" onclick="HienHopMau()">Hiện</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 9 (DOM) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 9 (DOM): Thay Đổi Văn Bản</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Khi click nút Thay đổi, chuyển văn bản thành chữ hoa và màu đỏ.</p>
+            <div id="msg_bai9_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <p id="van_ban_bai9" class="text-2xl font-bold text-gray-700 transition-all duration-300">Chào các bạn</p>
+                <button class="btn-primary" onclick="ThayDoiVanBan()">Thay đổi</button>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP 10 (DOM) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 10 (DOM): Đổi Màu Hộp Khi Hover</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Khi di chuột vào các nút tương ứng, hộp màu sẽ thay đổi màu theo tên tương ứng (dùng `onmouseover` và `onmouseout`).</p>
+            <div id="msg_bai10_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <div id="hop_mau_bai10" class="w-32 h-32 bg-white border-2 border-gray-300 rounded-lg shadow-md transition-all duration-300"></div>
+                <div class="space-x-4">
+                    <button class="btn-primary bg-red-500 hover:bg-red-600" 
+                            onmouseover="DoiMauHover('red')" 
+                            onmouseout="DoiMauHover('white')">Đổi màu đỏ</button>
+                    <button class="btn-primary bg-yellow-500 hover:bg-yellow-600" 
+                            onmouseover="DoiMauHover('yellow')" 
+                            onmouseout="DoiMauHover('white')">Đổi màu vàng</button>
+                    <button class="btn-primary bg-green-500 hover:bg-green-600" 
+                            onmouseover="DoiMauHover('green')" 
+                            onmouseout="DoiMauHover('white')">Đổi màu xanh</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP 11 (DOM) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Tập 11 (DOM): Cập Nhật Thời Gian Hiện Tại</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Khi click nút Cập nhật, hiển thị thời gian hiện tại theo định dạng (M/D/YYYY H:MM:SS AM/PM) với màu vàng.</p>
+            <div id="msg_bai11_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <p id="thoi_gian_bai11" class="text-2xl font-mono font-bold text-gray-700">-- Chờ cập nhật --</p>
+                <button class="btn-primary" onclick="CapNhatThoiGian()">Cập nhật thời gian</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="text-center mt-10 p-4 text-gray-500 text-sm">
+        <p>Bản quyền &copy; Tổng hợp các bài tập JavaScript & DOM</p>
+    </footer>
+
+    <!-- Khởi tạo thời gian ban đầu khi tải trang -->
+    <script>
+        CapNhatThoiGian();
+        setInterval(CapNhatThoiGian, 1000); // Tự động cập nhật mỗi giây (tùy chọn)
+    </script>
+</body>
+</html>

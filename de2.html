@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mẫu kiểm tra - Phiếu thông tin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f2f4f7; padding:24px; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    .paper { background:#fff; padding:28px; border:1px solid #ddd; box-shadow:0 6px 18px rgba(0,0,0,0.06); max-width:900px; margin:auto; }
+    .title { font-weight:700; letter-spacing:0.4px; }
+    .subtitle { color:#666; font-size:0.95rem; }
+    .form-label { font-weight:600; }
+    .instructions { white-space:pre-line; background:#fbfbfb; padding:12px; border-radius:6px; border:1px dashed #e6e6e6; }
+    .small-note { font-size:0.9rem; color:#555; }
+  </style>
+</head>
+<body>
+
+  <div class="paper">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <div class="title fs-4">KIỂM TRA NĂNG LỰC</div>
+        <div class="subtitle">Mã đề: 02 &nbsp;|&nbsp; Thời gian: 60 phút</div>
+      </div>
+      <div class="text-end small-note">
+        Lớp: _______<br/>Ngày: ____ / ____ / ______
+      </div>
+    </div>
+
+    <hr/>
+
+    <!-- Thông tin học sinh -->
+    <h6 class="mb-2">Thông tin thí sinh</h6>
+    <form id="examForm" onsubmit="return handleSubmit()">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Họ và tên</label>
+          <input type="text" class="form-control" id="fullname" placeholder="Nhập họ và tên">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Số báo danh</label>
+          <input type="text" class="form-control" id="candidateNo" placeholder="SBD">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Lớp / Khối</label>
+          <input type="text" class="form-control" id="class" placeholder="VD: 12A1">
+        </div>
+      </div>
+
+      <!-- Mô tả đề bài (mô phỏng) -->
+      <h6 class="mb-2">Đề bài</h6>
+      <div class="instructions mb-3" id="taskText">
+        1) Xây dựng chức năng nhập và kiểm tra dữ liệu người dùng cho hệ thống quản lý đơn vị tính/điện lực.\n
+        2) Form nhập gồm: Tên hộ/đơn vị, Số công tơ, Chỉ số cũ, Chỉ số mới, Loại (Hộ dân / Hộ kinh doanh).\n
+        3) Khi nhấn "Tính tiền": nếu Chỉ số mới < Chỉ số cũ => hiển thị cảnh báo và không tính; ngược lại tính lượng điện tiêu thụ = Chỉ số mới - Chỉ số cũ.\n
+        4) Áp dụng mức giá: (mô phỏng) 0–50 kWh: 1.500 đ/kWh; >50–100: 2.000 đ/kWh; >100: 2.500 đ/kWh. Hiển thị kết quả ra màn hình.
+      </div>
+
+      <!-- Form tính toán (mô phỏng giống hình) -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Số công tơ</label>
+          <input type="text" class="form-control" id="meterNo" placeholder="VD: 15726">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Chỉ số cũ (kWh)</label>
+          <input type="number" class="form-control" id="idxOld" min="0" value="0">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Chỉ số mới (kWh)</label>
+          <input type="number" class="form-control" id="idxNew" min="0" value="0">
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Loại</label>
+          <select class="form-select" id="custType">
+            <option value="household">Hộ dân</option>
+            <option value="business">Hộ kinh doanh</option>
+          </select>
+        </div>
+        <div class="col-md-8 text-end">
+          <button type="button" class="btn btn-secondary me-2" onclick="resetForm()">Xóa</button>
+          <button type="button" class="btn btn-primary" onclick="calculate()">Tính tiền</button>
+        </div>
+      </div>
+
+      <!-- Kết quả -->
+      <div class="mb-3">
+        <label class="form-label">Kết quả</label>
+        <div id="resultBox" class="p-3 border rounded" style="min-height:66px; background:#fafafa;"></div>
+      </div>
+
+      <div class="text-end">
+        <button type="submit" class="btn btn-success">Nộp bài</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+  function resetForm(){
+    document.getElementById('examForm').reset();
+    document.getElementById('resultBox').innerText = '';
+  }
+
+  function calculate(){
+    const oldIdx = Number(document.getElementById('idxOld').value || 0);
+    const newIdx = Number(document.getElementById('idxNew').value || 0);
+    const type = document.getElementById('custType').value;
+
+    const resultBox = document.getElementById('resultBox');
+
+    if (newIdx < oldIdx){
+      resultBox.innerHTML = '<div style="color:#b02a37;font-weight:600">Lỗi: Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ.</div>';
+      return;
+    }
+
+    const used = newIdx - oldIdx;
+    // Mức áp dụng (ví dụ mô phỏng)
+    let amount = 0;
+    let remaining = used;
+    // 0-50: 1500 ; 51-100: 2000 ; >100: 2500
+    const tiers = [
+      {limit:50, price:1500},
+      {limit:50, price:2000},
+      {limit:Infinity, price:2500}
+    ];
+    for (let t of tiers){
+      const take = Math.min(remaining, t.limit);
+      amount += take * t.price;
+      remaining -= take;
+      if (remaining <= 0) break;
+    }
+
+    // Nếu hộ kinh doanh, cộng phí (ví dụ)
+    if (type === 'business') {
+      amount = Math.round(amount * 1.1); // giả sử +10%
+    }
+
+    resultBox.innerHTML = '<div><strong>Lượng điện tiêu thụ:</strong> ' + used + ' kWh</div>' +
+                          '<div><strong>Thành tiền (ước tính):</strong> ' + amount.toLocaleString() + ' đ</div>';
+  }
+
+  function handleSubmit(){
+    // mô phỏng: in ra bảng tóm tắt rồi reset
+    const fullname = document.getElementById('fullname').value || '(Chưa nhập tên)';
+    const meter = document.getElementById('meterNo').value || '(Chưa nhập)';
+    const result = document.getElementById('resultBox').innerText || '(Chưa có kết quả)';
+    alert('Gửi bài: \\n' + fullname + '\\nSố công tơ: ' + meter + '\\n\\n' + result);
+    return false; // ngăn submit thực sự
+  }
+</script>
+
+</body>
+</html>

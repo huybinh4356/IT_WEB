@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng Hợp Tất Cả Bài Tập JavaScript (Cập Nhật Lần 2)</title>
+    <!-- Tải Tailwind CSS để tạo giao diện đẹp và responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Định dạng chung */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .container {
+            max-width: 1100px;
+        }
+        .exercise-card {
+            border: 1px solid #e0e7ff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .exercise-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .input-text {
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: 100%;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+        .section-heading {
+            border-left: 5px solid #4f46e5;
+            padding-left: 1rem;
+        }
+    </style>
+
+    <script>
+        // --- CÁC HÀM CHỨC NĂNG JAVASCRIPT ---
+        
+        // Helper function: Hiển thị thông báo kết quả (thay thế cho alert/confirm)
+        function showMessage(elementId, message, isError = false) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.innerHTML = message;
+            el.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'hidden', 'bg-yellow-100', 'text-yellow-800');
+            
+            let classes = '';
+            if (isError) {
+                classes = 'bg-red-100 text-red-800';
+            } else if (message.includes('Đỗ') || message.includes('thành công')) {
+                 classes = 'bg-green-100 text-green-800';
+            } else {
+                 classes = 'bg-yellow-100 text-yellow-800';
+            }
+
+            el.classList.add(...classes.split(' '));
+            
+            // Tự động ẩn sau 5 giây
+            setTimeout(() => {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+            }, 5000);
+        }
+
+        /**
+         * Hàm chuyển đổi thời gian HH:MM sang tổng số giờ (ví dụ: 17:30 -> 17.5)
+         */
+        function timeToHours(timeStr) {
+            if (!timeStr.includes(':')) return 0;
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours + (minutes / 60);
+        }
+
+        /**
+         * Helper function: Kiểm tra số nguyên tố (Sử dụng cho Bài 4 Phiếu 4 và Bài 4 Phiếu 3)
+         */
+        function isNguyenTo(num) {
+            if (num <= 1) return false;
+            for (let i = 2; i <= Math.sqrt(num); i++) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+        
+        // ------------------------------------------------------------------------------------------------
+        // --- CÁC HÀM MỚI TỪ PHIẾU SỐ 3 (BÀI 5) ---
+        // ------------------------------------------------------------------------------------------------
+
+        /**
+         * PHIẾU 3 - BÀI 1: Hỏi tên người sử dụng và hiển thị lời chào.
+         * Tên hàm: HoiTenVaChao
+         */
+        function HoiTenVaChao() {
+            // Thay thế window.prompt bằng input DOM và hiển thị kết quả
+            const hoTen = document.getElementById('p3_b1_ten').value.trim();
+            const elKetQua = document.getElementById('p3_b1_ketqua');
+
+            if (hoTen) {
+                 elKetQua.textContent = `Chào mừng bạn ${hoTen} đã đến với website của chúng tôi`;
+                 showMessage('msg_p3_b1', 'Đã hiển thị lời chào!');
+            } else {
+                 elKetQua.textContent = 'Vui lòng nhập họ tên.';
+                 showMessage('msg_p3_b1', 'Vui lòng nhập họ tên.', true);
+            }
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 2: Nhập tuổi, kiểm tra lớn hơn hoặc bằng 20 là "người lớn", ngược lại "trẻ con".
+         * Tên hàm: KiemTraTuoi
+         */
+        function KiemTraTuoi() {
+            const tuoi = parseInt(document.getElementById('p3_b2_tuoi').value);
+            const elKetQua = document.getElementById('p3_b2_ketqua');
+
+            if (isNaN(tuoi) || tuoi < 0) {
+                 elKetQua.textContent = 'Vui lòng nhập tuổi hợp lệ.';
+                 showMessage('msg_p3_b2', 'Vui lòng nhập tuổi hợp lệ.', true);
+                 return;
+            }
+
+            const ketQua = tuoi >= 20 ? "Bạn là người lớn" : "Bạn là trẻ con";
+            elKetQua.textContent = ketQua;
+            showMessage('msg_p3_b2', `Kết quả: ${ketQua}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 3: Nhập số nguyên, kiểm tra chẵn hay lẻ.
+         * Tên hàm: KiemTraChanLe
+         */
+        function KiemTraChanLe() {
+            const so = parseInt(document.getElementById('p3_b3_so').value);
+            const elKetQua = document.getElementById('p3_b3_ketqua');
+
+            if (isNaN(so)) {
+                 elKetQua.textContent = 'Vui lòng nhập một số nguyên hợp lệ.';
+                 showMessage('msg_p3_b3', 'Vui lòng nhập số nguyên.', true);
+                 return;
+            }
+
+            const ketQua = so % 2 === 0 ? `Số ${so} là số chẵn` : `Số ${so} là số lẻ`;
+            elKetQua.textContent = ketQua;
+            showMessage('msg_p3_b3', `Kết quả: ${ketQua}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 4: Nhập số nguyên, kiểm tra số nguyên tố.
+         * Tên hàm: KiemTraNguyenTo
+         */
+        function KiemTraNguyenTo() {
+            const so = parseInt(document.getElementById('p3_b4_so').value);
+            const elKetQua = document.getElementById('p3_b4_ketqua');
+
+            if (isNaN(so) || so < 0) {
+                 elKetQua.textContent = 'Vui lòng nhập số nguyên dương hợp lệ.';
+                 showMessage('msg_p3_b4', 'Vui lòng nhập số nguyên dương.', true);
+                 return;
+            }
+            
+            const isPrime = isNguyenTo(so);
+            const ketQua = isPrime ? `Số ${so} là số nguyên tố` : `Số ${so} không là số nguyên tố`;
+
+            elKetQua.textContent = ketQua;
+            showMessage('msg_p3_b4', `Kết quả: ${ketQua}`);
+        }
+        
+        /**
+         * PHIẾU 3 - BÀI 5: Tính giá trị biểu thức S = 1 + 1/2 + 1/3 + ... + 1/n
+         * Tên hàm: TinhTongHarmonic
+         */
+        function TinhTongHarmonic() {
+            const n = parseInt(document.getElementById('p3_b5_n').value);
+            const elKetQua = document.getElementById('p3_b5_ketqua');
+            
+            if (isNaN(n) || n <= 0) {
+                elKetQua.value = 'Lỗi: n phải là số nguyên dương.';
+                showMessage('msg_p3_b5', 'n phải là số nguyên dương.', true);
+                return;
+            }
+
+            let S = 0;
+            for (let i = 1; i <= n; i++) {
+                S += 1 / i;
+            }
+
+            elKetQua.value = S.toFixed(4); // Làm tròn 4 chữ số thập phân
+            showMessage('msg_p3_b5', `Tính tổng S thành công. S = ${S.toFixed(4)}`);
+        }
+        
+        /**
+         * PHIẾU 3 - BÀI 6: Tính tổng hai số a, b.
+         * Tên hàm: TinhTongHaiSo
+         */
+        function TinhTongHaiSo() {
+            const a = parseFloat(document.getElementById('p3_b6_a').value);
+            const b = parseFloat(document.getElementById('p3_b6_b').value);
+            const elKetQua = document.getElementById('p3_b6_tong');
+
+            if (isNaN(a) || isNaN(b)) {
+                elKetQua.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b6', 'Vui lòng nhập số hợp lệ cho a và b.', true);
+                return;
+            }
+
+            const tong = a + b;
+            elKetQua.value = tong;
+            showMessage('msg_p3_b6', `Tổng của hai số là: ${tong}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 7: Lựa chọn trường giới tính (Nam/Nữ) và thông báo.
+         * Tên hàm: ChonGioiTinh
+         */
+        function ChonGioiTinh() {
+            const form = document.getElementById('form_p3_b7');
+            const gioiTinh = form.querySelector('input[name="action"]:checked');
+            const elKetQua = document.getElementById('p3_b7_ketqua');
+
+            if (gioiTinh) {
+                const value = gioiTinh.value;
+                let thongBao = '';
+                if (value === 'nam') {
+                    thongBao = "Bạn là một bạn nam";
+                } else if (value === 'nu') {
+                    thongBao = "Bạn là một bạn Nữ";
+                }
+                elKetQua.textContent = thongBao;
+                showMessage('msg_p3_b7', `Đã chọn: ${thongBao}`);
+            } else {
+                elKetQua.textContent = 'Vui lòng chọn giới tính.';
+                showMessage('msg_p3_b7', 'Vui lòng chọn giới tính.', true);
+            }
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 8: Đăng nhập kiểm tra tên đăng nhập và mật khẩu là "administrator".
+         * Tên hàm: KiemTraDangNhap
+         */
+        function KiemTraDangNhap() {
+            const ten = document.getElementById('p3_b8_ten').value;
+            const matKhau = document.getElementById('p3_b8_matkhau').value;
+            const elKetQua = document.getElementById('p3_b8_ketqua');
+            const USER = "administrator";
+
+            if (ten === USER && matKhau === USER) {
+                const thongTin = `Tên tài khoản: ${ten}, Mật khẩu: ${matKhau}`;
+                elKetQua.textContent = thongTin;
+                showMessage('msg_p3_b8', 'Đăng nhập thành công! Thông tin quản trị đã hiển thị.');
+            } else {
+                elKetQua.textContent = "Đăng nhập thất bại";
+                showMessage('msg_p3_b8', 'Đăng nhập thất bại. Vui lòng thử lại.', true);
+            }
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 9: Xem tuổi theo lịch âm (Can Chi)
+         * Tên hàm: ChuyenDoiLichAm
+         */
+        function ChuyenDoiLichAm() {
+            const nam = parseInt(document.getElementById('p3_b9_nam').value);
+            const elKetQua = document.getElementById('p3_b9_ketqua');
+
+            if (isNaN(nam) || nam < 0 || nam > 9999) {
+                elKetQua.value = 'Lỗi: Nhập năm hợp lệ (0-9999).';
+                showMessage('msg_p3_b9', 'Nhập năm hợp lệ (0-9999).', true);
+                return;
+            }
+
+            const mangCan = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
+            const mangChi = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+
+            // Tính Can: (năm - 3) % 10. Nhưng công thức trong đáp án gốc là x % 10. Ta dùng công thức gốc:
+            const canIndex = nam % 10;
+            const chiIndex = nam % 12;
+
+            const can = mangCan[canIndex];
+            const chi = mangChi[chiIndex];
+            
+            const ketQua = `${can} ${chi}`;
+            elKetQua.value = ketQua;
+            showMessage('msg_p3_b9', `Năm ${nam} là năm ${ketQua}.`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 10 & 11: Sắp xếp Bubble Sort (Tăng dần - 3 số & Giảm dần - 6 số)
+         * Tên hàm: SapXepBubble
+         * @param {boolean} isAscending - True nếu là tăng dần, False nếu là giảm dần
+         * @param {number} numInputs - Số lượng ô input để sắp xếp
+         */
+        function SapXepBubble(isAscending, numInputs) {
+            const form = document.getElementById(`form_p3_b${numInputs === 3 ? 10 : 11}`);
+            const elements = [];
+            let isValid = true;
+            let errorMsg = '';
+
+            for (let i = 1; i <= numInputs; i++) {
+                const value = form.querySelector(`input[name="txt${i}"]`).value;
+                const number = parseInt(value);
+                if (isNaN(number)) {
+                    isValid = false;
+                    errorMsg = `Lỗi: Vui lòng nhập số nguyên hợp lệ vào ô Số ${i}.`;
+                    break;
+                }
+                elements.push({ element: form.querySelector(`input[name="txt${i}"]`), value: number });
+            }
+
+            if (!isValid) {
+                showMessage(`msg_p3_b${numInputs === 3 ? 10 : 11}`, errorMsg, true);
+                return;
+            }
+
+            const n = elements.length;
+
+            // Thực hiện Bubble Sort
+            for (let i = 0; i < n - 1; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const condition = isAscending ? elements[i].value > elements[j].value : elements[i].value < elements[j].value;
+                    
+                    if (condition) {
+                        // Swap values
+                        const tempValue = elements[i].value;
+                        elements[i].value = elements[j].value;
+                        elements[j].value = tempValue;
+                    }
+                }
+            }
+
+            // Cập nhật lại giá trị vào các ô input
+            elements.forEach(item => {
+                item.element.value = item.value;
+            });
+
+            showMessage(`msg_p3_b${numInputs === 3 ? 10 : 11}`, `Đã sắp xếp ${isAscending ? 'tăng dần' : 'giảm dần'} thành công.`);
+        }
+        
+        // PHIẾU 3 - BÀI 10 (Tăng Dần, 3 số)
+        function SapXepTangDan3() { SapXepBubble(true, 3); }
+
+        // PHIẾU 3 - BÀI 11 (Giảm Dần, 6 số)
+        function SapXepGiamDan6() { SapXepBubble(false, 6); }
+
+        /**
+         * PHIẾU 3 - BÀI 12: Giải phương trình bậc 2: ax^2 + bx + c = 0
+         * Tên hàm: GiaiPhuongTrinhBac2
+         */
+        function GiaiPhuongTrinhBac2() {
+            const a = parseFloat(document.getElementById('p3_b12_a').value);
+            const b = parseFloat(document.getElementById('p3_b12_b').value);
+            const c = parseFloat(document.getElementById('p3_b12_c').value);
+            const elX1 = document.getElementById('p3_b12_x1');
+            const elX2 = document.getElementById('p3_b12_x2');
+            let msg = '';
+            
+            elX1.value = '';
+            elX2.value = '';
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                elX1.value = 'Lỗi nhập liệu';
+                msg = 'Vui lòng nhập số hợp lệ cho a, b, c.';
+                showMessage('msg_p3_b12', msg, true);
+                return;
+            }
+
+            // Trường hợp 1: a = 0 (PT bậc 1: bx + c = 0)
+            if (a === 0) {
+                if (b === 0) {
+                    // 0x + c = 0
+                    if (c === 0) {
+                        elX1.value = 'Vô số nghiệm';
+                        msg = 'Phương trình có vô số nghiệm.';
+                    } else {
+                        elX1.value = 'Vô nghiệm';
+                        msg = 'Phương trình vô nghiệm.';
+                    }
+                } else {
+                    // bx + c = 0 => x = -c/b
+                    const x = -c / b;
+                    elX1.value = x.toFixed(4);
+                    msg = `Phương trình có nghiệm: x = ${x.toFixed(4)}`;
+                }
+            } 
+            // Trường hợp 2: a != 0 (PT bậc 2)
+            else {
+                const delta = b * b - 4 * a * c;
+                
+                if (delta < 0) {
+                    elX1.value = 'Vô nghiệm';
+                    msg = 'Phương trình vô nghiệm (Delta < 0).';
+                } else if (delta === 0) {
+                    const x = -b / (2 * a);
+                    elX1.value = x.toFixed(4);
+                    elX2.value = x.toFixed(4);
+                    msg = `Phương trình có nghiệm kép: x1 = x2 = ${x.toFixed(4)}`;
+                } else {
+                    const x1 = (-b + Math.sqrt(delta)) / (2 * a);
+                    const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+                    elX1.value = x1.toFixed(4);
+                    elX2.value = x2.toFixed(4);
+                    msg = `Phương trình có 2 nghiệm phân biệt: x1 = ${x1.toFixed(4)}, x2 = ${x2.toFixed(4)}`;
+                }
+            }
+            showMessage('msg_p3_b12', msg);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 13: Tính giá trị hàm số Y.
+         * Tên hàm: TinhGiaTriHamSoY
+         * Y = x^3 nếu x <= 1
+         * Y = (x - 3) / (x + 6) nếu x > 1
+         */
+        function TinhGiaTriHamSoY() {
+            const x = parseFloat(document.getElementById('p3_b13_x').value);
+            const elY = document.getElementById('p3_b13_y');
+
+            if (isNaN(x)) {
+                elY.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b13', 'Vui lòng nhập số hợp lệ cho X.', true);
+                return;
+            }
+
+            let y;
+            let msg = '';
+            
+            if (x <= 1) {
+                y = Math.pow(x, 3);
+                msg = `X <= 1, tính Y = X^3.`;
+            } else {
+                if (x === -6) {
+                    elY.value = 'Không xác định';
+                    showMessage('msg_p3_b13', 'Hàm số không xác định khi X = -6.', true);
+                    return;
+                }
+                y = (x - 3) / (x + 6);
+                msg = `X > 1, tính Y = (X-3)/(X+6).`;
+            }
+
+            elY.value = y.toFixed(4);
+            showMessage('msg_p3_b13', `${msg} Y = ${y.toFixed(4)}`);
+        }
+        
+        /**
+         * PHIẾU 3 - BÀI 14: Tính giá trị hàm số Y.
+         * Tên hàm: TinhGiaTriHamSoY2
+         * Y = SUM(x) từ i=1 đến 20 nếu x > 0 (Đề gốc có lẽ là SUM(x^i/c) hoặc SUM(i))
+         * -> Dựa vào đáp án gốc và công thức, giả sử công thức là:
+         * Y = SUM(x^i)/3 từ i=1 đến 10 nếu x > 0 (Đề gốc có for x=1;x<=10;x++ {n=n+X*X} n=n/3) -> Rất khó hiểu.
+         * -> Sẽ bám sát công thức S=tử/mẫu trong đề: 
+         * Y = SUM(x) từ i=1 đến 20 nếu x > 0 (Giả sử: n=1, for x=1 to 100 n=n+x -> SUM(i) 1->100) -> Dùng đáp án gốc: S = 1+2+...+100 = 5050 nếu x<=0
+         * Y = SUM(x^i) / 3 từ i=1 đến n nếu x <= 0 (Giả sử: for x=1 to 10 n=n+x^2 / 3) -> Dùng đáp án gốc: S = (1^2+..+10^2) / 3 = 385/3 ~ 128.33 nếu x>0.
+         * * Sử dụng logic từ đáp án gốc (Đã sửa lại điều kiện cho khớp với công thức trên đề bài):
+         * Y = SUM(i) từ i=1 đến 100 nếu x <= 0 (Từ code gốc: for (x=1;x<=100;x++) {n=n+x})
+         * Y = (SUM(x^i) từ i=1 đến 10) / 3 nếu x > 0 (Từ code gốc: for (x=1;x<=10;x++) {n=n+X*X} n=n/3) -> Sửa thành SUM(i^2)
+         * * Để tránh nhầm lẫn, tôi sẽ bám sát công thức toán học bạn đã ghi (với x là biến nhập vào):
+         * * Y = SUM(x) từ i=1 đến 20, nếu x > 0  => Y = 20 * x (vì x là hằng số)
+         * Y = SUM(x^i) / 3 từ i=1 đến n, nếu x <= 0 (Giả định n=10)
+         */
+        function TinhGiaTriHamSoY2() {
+            const x = parseFloat(document.getElementById('p3_b14_x').value);
+            const elY = document.getElementById('p3_b14_y');
+            let n = 10; // Giả định n=10 cho phần tử mũ, hoặc n=20 cho phần tử SUM(x)
+
+            if (isNaN(x)) {
+                elY.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b14', 'Vui lòng nhập số hợp lệ cho X.', true);
+                return;
+            }
+
+            let y;
+            let msg = '';
+            
+            if (x > 0) {
+                // Y = SUM(x) từ i=1 đến 20 => Y = 20 * x
+                y = 20 * x;
+                msg = `X > 0, tính Y = 20 * X.`;
+            } else {
+                // Y = (SUM(x^i) từ i=1 đến 10) / 3 (Giả định n=10)
+                let sumXPower = 0;
+                for (let i = 1; i <= n; i++) {
+                    sumXPower += Math.pow(x, i);
+                }
+                y = sumXPower / 3;
+                msg = `X <= 0, tính Y = (SUM(X^i) i=1..10) / 3.`;
+            }
+
+            elY.value = y.toFixed(4);
+            showMessage('msg_p3_b14', `${msg} Y = ${y.toFixed(4)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 15: Tính giá trị hàm số Y.
+         * Tên hàm: TinhGiaTriHamSoY3
+         * Y = x! nếu x > 0
+         * Y = 2^x / 3 nếu x <= 0
+         */
+        function TinhGiaTriHamSoY3() {
+            const x = parseInt(document.getElementById('p3_b15_x').value);
+            const elY = document.getElementById('p3_b15_y');
+
+            if (isNaN(x)) {
+                elY.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b15', 'Vui lòng nhập số nguyên hợp lệ cho X.', true);
+                return;
+            }
+
+            let y;
+            let msg = '';
+
+            if (x > 0) {
+                // Tính x!
+                if (x > 20) { // Giới hạn để tránh tràn số (Number overflow)
+                    elY.value = 'Quá lớn';
+                    showMessage('msg_p3_b15', 'X quá lớn để tính giai thừa.', true);
+                    return;
+                }
+                let factorial = 1;
+                for (let i = 1; i <= x; i++) {
+                    factorial *= i;
+                }
+                y = factorial;
+                msg = `X > 0, tính Y = X!`;
+            } else {
+                // Tính 2^x / 3
+                y = Math.pow(2, x) / 3;
+                msg = `X <= 0, tính Y = 2^X / 3.`;
+            }
+
+            elY.value = y.toFixed(4);
+            showMessage('msg_p3_b15', `${msg} Y = ${y.toFixed(4)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 16: Tính giá trị hàm số y và z (biểu thức phức tạp)
+         * Tên hàm: TinhHamSoYZ
+         * y = (sqrt(x^2 + 1) + sin^2(x)) / (3*e^(2x) + 1)
+         * z = 2^x + Log4(|x| + 1)
+         */
+        function TinhHamSoYZ() {
+            const x = parseFloat(document.getElementById('p3_b16_x').value);
+            const elY = document.getElementById('p3_b16_y');
+            const elZ = document.getElementById('p3_b16_z');
+
+            if (isNaN(x)) {
+                elY.value = 'Lỗi nhập liệu';
+                elZ.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b16', 'Vui lòng nhập số thực hợp lệ cho X.', true);
+                return;
+            }
+
+            // Tính y
+            const tuY = Math.sqrt(x * x + 1) + Math.pow(Math.sin(x), 2);
+            const mauY = 3 * Math.exp(2 * x) + 1;
+            const y = tuY / mauY;
+
+            // Tính z
+            // Log4(A) = Log(A) / Log(4). Trong JS, Log là ln (logarit tự nhiên) hoặc log10 (logarit cơ số 10)
+            // Theo đáp án gốc, Log4(|x|+1) = 1/2 * LOG2E * LN(|x|+1). Ta dùng công thức chuẩn Logb(A) = log(A)/log(b)
+            // Log2E là hằng số, Log4(|x|+1) = Math.log(Math.abs(x) + 1) / Math.log(4)
+            const log4Term = Math.log(Math.abs(x) + 1) / Math.log(4);
+            const z = Math.pow(2, x) + log4Term;
+
+            elY.value = y.toFixed(6);
+            elZ.value = z.toFixed(6);
+            showMessage('msg_p3_b16', `Đã tính xong Y và Z.`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 17: Tính giá trị của chuỗi Fx = 1 + 4 + 7 + 10 + ... + (3n + 1)
+         * Tên hàm: TinhTongCapSoCong
+         */
+        function TinhTongCapSoCong() {
+            const n = parseInt(document.getElementById('p3_b17_n').value);
+            const elFx = document.getElementById('p3_b17_fx');
+
+            if (isNaN(n) || n <= 0) {
+                elFx.value = 'Lỗi: n phải là số nguyên dương.';
+                showMessage('msg_p3_b17', 'Vui lòng nhập n là số nguyên dương (n > 0).', true);
+                return;
+            }
+
+            // Đây là tổng của n số hạng đầu tiên của cấp số cộng có số hạng đầu u1=4 (cho i=1: 3*1+1=4)
+            // HOẶC: Số hạng đầu là 1 (cho i=0: 3*0+1=1). Nếu chuỗi là: (3*0+1) + (3*1+1) + ... + (3*n+1)
+            // Số hạng: n+1
+            // Tổng: S = (n+1)/2 * (u0 + un) = (n+1)/2 * (1 + (3n+1)) = (n+1)/2 * (3n+2)
+            // Tuy nhiên, dựa vào công thức for i=1 to x n=n+(3*i+1) trong đáp án gốc, ta sẽ tính tổng:
+            // S = (3*1+1) + (3*2+1) + ... + (3*n+1). (Không tính số 1 đầu tiên)
+            // Nếu Fx = 1 + (4 + 7 + 10 + ... + (3n+1))
+            
+            let Fx = 1; // Bắt đầu từ số 1
+            for (let i = 1; i <= n; i++) {
+                Fx += (3 * i + 1);
+            }
+            
+            // Nếu bạn muốn tính theo công thức S = n * (số hạng đầu + số hạng cuối) / 2 với u1=1 và un=3n+1:
+            // Tổng = (n+1)/2 * (1 + 3n+1) = (n+1)/2 * (3n+2).
+            // Nếu n=1: Fx=1+4=5. Công thức: (1+1)/2 * (3*1+2) = 5.
+            // Nếu n=2: Fx=1+4+7=12. Công thức: (2+1)/2 * (3*2+2) = 1.5 * 8 = 12.
+            // Sẽ dùng công thức rút gọn: Fx = (n + 1) * (3 * n + 2) / 2
+            
+            Fx = (n + 1) * (3 * n + 2) / 2;
+
+            elFx.value = Fx;
+            showMessage('msg_p3_b17', `Đã tính xong Fx. Fx = ${Fx}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 18: Tính giá trị của chuỗi Fx = 1/1 + 1/3 + 1/5 + ... + 1/(2n-1)
+         * Tên hàm: TinhTongPhanSoLe
+         */
+        function TinhTongPhanSoLe() {
+            const n = parseInt(document.getElementById('p3_b18_n').value);
+            const elFx = document.getElementById('p3_b18_fx');
+
+            if (isNaN(n) || n <= 0) {
+                elFx.value = 'Lỗi: n phải là số nguyên dương.';
+                showMessage('msg_p3_b18', 'Vui lòng nhập n là số nguyên dương (n > 0).', true);
+                return;
+            }
+
+            let Fx = 0;
+            // Dãy số: 1, 3, 5, ..., 2n-1
+            for (let i = 1; i <= n; i++) {
+                const mauSo = 2 * i - 1; // 2*1-1=1, 2*2-1=3, ...
+                Fx += 1 / mauSo;
+            }
+
+            elFx.value = Fx.toFixed(6);
+            showMessage('msg_p3_b18', `Đã tính xong Fx. Fx = ${Fx.toFixed(6)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 19: Nhập n, x. Tính S = 1 - x/3 + x^2/5 - ... + (-1)^n * x^n / (2n+1)
+         * Tên hàm: TinhTongLuyThuaPQL
+         */
+        function TinhTongLuyThuaPQL() {
+            const n = parseInt(document.getElementById('p3_b19_n').value);
+            const x = parseFloat(document.getElementById('p3_b19_x').value);
+            const elS = document.getElementById('p3_b19_s');
+
+            if (isNaN(n) || n < 0 || isNaN(x)) {
+                elS.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b19', 'Vui lòng nhập n (nguyên dương) và x (số thực) hợp lệ.', true);
+                return;
+            }
+            if (n === 0) {
+                 elS.value = 1;
+                 showMessage('msg_p3_b19', 'Đã tính xong S. S = 1');
+                 return;
+            }
+
+            let S = 0;
+            // Công thức tổng quát: Sum(i=0 to n) { (-1)^i * x^i / (2*i + 1) }
+            for (let i = 0; i <= n; i++) {
+                const tu = Math.pow(-1, i) * Math.pow(x, i);
+                const mau = 2 * i + 1;
+                S += tu / mau;
+            }
+
+            elS.value = S.toFixed(6);
+            showMessage('msg_p3_b19', `Đã tính xong S. S = ${S.toFixed(6)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 20: Nhập n, x. Tính S = 1 - x/2 + x^2/4 - ... + (-1)^n * x^n / 2n
+         * Tên hàm: TinhTongLuyThuaPQChan
+         */
+        function TinhTongLuyThuaPQChan() {
+            const n = parseInt(document.getElementById('p3_b20_n').value);
+            const x = parseFloat(document.getElementById('p3_b20_x').value);
+            const elS = document.getElementById('p3_b20_s');
+
+            if (isNaN(n) || n < 0 || isNaN(x)) {
+                elS.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b20', 'Vui lòng nhập n (nguyên dương) và x (số thực) hợp lệ.', true);
+                return;
+            }
+            if (n === 0) {
+                 elS.value = 1;
+                 showMessage('msg_p3_b20', 'Đã tính xong S. S = 1');
+                 return;
+            }
+
+            let S = 0;
+            // Công thức tổng quát: Sum(i=0 to n) { (-1)^i * x^i / (2*i) }
+            // Lưu ý: Số hạng đầu tiên là 1, không có mẫu số 2*i (vì i=0)
+            S = 1; // Số hạng đầu tiên (i=0): (-1)^0 * x^0 / 1 = 1
+            for (let i = 1; i <= n; i++) {
+                const tu = Math.pow(-1, i) * Math.pow(x, i);
+                const mau = 2 * i;
+                S += tu / mau;
+            }
+
+            elS.value = S.toFixed(6);
+            showMessage('msg_p3_b20', `Đã tính xong S. S = ${S.toFixed(6)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 21: Nhập n. Tính S2 = 1/2^2 - 1/4^2 + 1/6^2 - ... + (-1)^(n-1) / (2n)^2
+         * Tên hàm: TinhTongPhanSoBinhPhuong
+         */
+        function TinhTongPhanSoBinhPhuong() {
+            const n = parseInt(document.getElementById('p3_b21_n').value);
+            const elS = document.getElementById('p3_b21_s');
+
+            if (isNaN(n) || n <= 0) {
+                elS.value = 'Lỗi: n phải là số nguyên dương.';
+                showMessage('msg_p3_b21', 'Vui lòng nhập n là số nguyên dương (n > 0).', true);
+                return;
+            }
+
+            let S2 = 0;
+            // Công thức tổng quát: Sum(i=1 to n) { (-1)^(i-1) / (2*i)^2 }
+            for (let i = 1; i <= n; i++) {
+                const dau = Math.pow(-1, i - 1);
+                const mau = Math.pow(2 * i, 2);
+                S2 += dau / mau;
+            }
+
+            elS.value = S2.toFixed(6);
+            showMessage('msg_p3_b21', `Đã tính xong S2. S2 = ${S2.toFixed(6)}`);
+        }
+
+        /**
+         * PHIẾU 3 - BÀI 22: Tạo chương trình máy tính điện tử.
+         * Tên hàm: TinhToan
+         */
+        function TinhToan() {
+            const soA = parseFloat(document.getElementById('p3_b22_a').value);
+            const soB = parseFloat(document.getElementById('p3_b22_b').value);
+            const phepToan = document.getElementById('p3_b22_phep_toan').value;
+            const elKetQua = document.getElementById('p3_b22_ketqua');
+
+            if (isNaN(soA) || isNaN(soB)) {
+                elKetQua.value = 'Lỗi nhập liệu';
+                showMessage('msg_p3_b22', 'Vui lòng nhập số hợp lệ cho A và B.', true);
+                return;
+            }
+
+            let ketQua;
+            let msg = '';
+
+            switch(phepToan) {
+                case '+': ketQua = soA + soB; msg = 'Phép cộng'; break;
+                case '-': ketQua = soA - soB; msg = 'Phép trừ'; break;
+                case '*': ketQua = soA * soB; msg = 'Phép nhân'; break;
+                case '/': 
+                    if (soB === 0) {
+                        elKetQua.value = 'Không chia cho 0';
+                        showMessage('msg_p3_b22', 'Lỗi: Không thể chia cho 0.', true);
+                        return;
+                    }
+                    ketQua = soA / soB; 
+                    msg = 'Phép chia'; 
+                    break;
+                default: 
+                    elKetQua.value = 'Lỗi phép toán';
+                    showMessage('msg_p3_b22', 'Lỗi: Phép toán không hợp lệ.', true);
+                    return;
+            }
+
+            elKetQua.value = ketQua.toFixed(4);
+            showMessage('msg_p3_b22', `${msg} thành công. Kết quả: ${ketQua.toFixed(4)}`);
+        }
+
+
+        // ------------------------------------------------------------------------------------------------
+        // --- CÁC HÀM TỪ PHIẾU SỐ 4 VÀ PHIẾU CŨ ĐÃ ĐƯỢC GIỮ NGUYÊN (Không lặp lại ở đây) ---
+        // ------------------------------------------------------------------------------------------------
+        
+        /* * Hàm TinhTienKaraoke(), TinhTienTaxi(), TinhTongSoLe(), TinhTongSoNguyenTo(), QuanLyDiem() (Phiếu 4)
+         * Hàm DemKyTuA(), KiemTraWeb(), DemKyTuChuCai(), DemTu(), ChuanHoaCau(), TrichLayIdEmail(), BoKyTuDacBiet(), 
+         * KiemTraSoLuongKyTu(), KiemTraHoanVi(), TimKyTuDaiNhat(), Tong(), DaoNguocMang(), SapXepGiamDan() (Phiếu Cũ)
+         * Hàm DOM: AnHopMau(), HienHopMau(), ThayDoiVanBan(), DoiMauHover(), CapNhatThoiGian()
+         * * Đã được giữ nguyên từ phiên bản trước.
+         */
+        
+        
+        /**
+         * PHIẾU 4 - BÀI 1: Tính tiền Karaoke
+         * Tên hàm: TinhTienKaraoke
+         */
+        function TinhTienKaraoke() {
+            const gioVaoStr = document.getElementById('karaoke_gio_vao').value;
+            const gioRaStr = document.getElementById('karaoke_gio_ra').value;
+            const gioVao = timeToHours(gioVaoStr);
+            const gioRa = timeToHours(gioRaStr);
+            
+            if (gioVao === 0 || gioRa === 0 || gioRa <= gioVao) {
+                document.getElementById('karaoke_tong_tien').value = "Lỗi nhập liệu";
+                showMessage('msg_karaoke', 'Vui lòng nhập Giờ vào và Giờ ra hợp lệ (Giờ ra phải lớn hơn Giờ vào).', true);
+                return;
+            }
+
+            const GIA_TRUOC_18H = 40000;
+            const GIA_SAU_18H = 60000;
+            const GIO_CHUYEN_DOI = 18; 
+            let tongTien = 0;
+            let soGioHat = gioRa - gioVao;
+
+            if (gioRa <= GIO_CHUYEN_DOI) {
+                tongTien = soGioHat * GIA_TRUOC_18H;
+            } else if (gioVao >= GIO_CHUYEN_DOI) {
+                tongTien = soGioHat * GIA_SAU_18H;
+            } else {
+                const gioTruoc = GIO_CHUYEN_DOI - gioVao;
+                const tienTruoc = gioTruoc * GIA_TRUOC_18H;
+                const gioSau = gioRa - GIO_CHUYEN_DOI;
+                const tienSau = gioSau * GIA_SAU_18H;
+                tongTien = tienTruoc + tienSau;
+            }
+
+            const formattedTongTien = tongTien.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+            
+            document.getElementById('karaoke_tong_tien').value = formattedTongTien;
+            showMessage('msg_karaoke', `Tổng tiền phải trả cho ${soGioHat.toFixed(2)} giờ là: ${formattedTongTien}.`);
+        }
+
+
+        /**
+         * PHIẾU 4 - BÀI 2: Tính tiền Taxi
+         * Tên hàm: TinhTienTaxi
+         */
+        function TinhTienTaxi() {
+            const soKm = parseFloat(document.getElementById('taxi_so_km').value);
+
+            if (isNaN(soKm) || soKm <= 0) {
+                document.getElementById('taxi_tien_thanh_toan').value = "Lỗi nhập liệu";
+                showMessage('msg_taxi', 'Vui lòng nhập Số km đã đi hợp lệ (> 0).', true);
+                return;
+            }
+
+            const GIA_1 = 15000; // 1-10km
+            const GIA_2 = 12000; // 11-50km
+            const GIA_3 = 9000;  // >50km
+            
+            let tongTien = 0;
+            let kmConLai = soKm;
+
+            if (kmConLai > 50) {
+                const kmGia3 = kmConLai - 50;
+                tongTien += kmGia3 * GIA_3;
+                kmConLai = 50;
+            }
+
+            if (kmConLai > 10) {
+                const kmGia2 = kmConLai - 10;
+                tongTien += kmGia2 * GIA_2;
+                kmConLai = 10;
+            }
+
+            if (kmConLai > 0) {
+                tongTien += kmConLai * GIA_1;
+            }
+            
+            const formattedTongTien = tongTien.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+            
+            document.getElementById('taxi_tien_thanh_toan').value = formattedTongTien;
+            showMessage('msg_taxi', `Tiền taxi phải trả cho ${soKm} km là: ${formattedTongTien}.`);
+        }
+
+        /**
+         * PHIẾU 4 - BÀI 3: Tính tổng các số lẻ nhỏ hơn n
+         * Tên hàm: TinhTongSoLe
+         */
+        function TinhTongSoLe() {
+            const n = parseInt(document.getElementById('tong_le_n').value);
+
+            if (isNaN(n) || n <= 2) {
+                document.getElementById('tong_le_ket_qua').value = n <= 2 ? 0 : "Lỗi nhập liệu";
+                showMessage('msg_tong_le', 'Vui lòng nhập n là số tự nhiên và n > 2.', true);
+                return;
+            }
+
+            let tong = 0;
+            for (let i = 1; i < n; i += 2) {
+                tong += i;
+            }
+
+            document.getElementById('tong_le_ket_qua').value = tong;
+            showMessage('msg_tong_le', `Tổng các số lẻ nhỏ hơn ${n} là: ${tong}.`);
+        }
+
+        /**
+         * PHIẾU 4 - BÀI 4: Tính tổng các số nguyên tố nhỏ hơn n
+         * Tên hàm: TinhTongSoNguyenTo
+         */
+        function TinhTongSoNguyenTo() {
+            const n = parseInt(document.getElementById('tong_nguyento_n').value);
+
+            if (isNaN(n) || n <= 2) {
+                document.getElementById('tong_nguyento_ket_qua').value = n <= 2 ? 0 : "Lỗi nhập liệu";
+                showMessage('msg_tong_nguyento', 'Vui lòng nhập n là số tự nhiên và n > 2.', true);
+                return;
+            }
+
+            let tong = 0;
+            let cacSo = [];
+            for (let i = 2; i < n; i++) {
+                if (isNguyenTo(i)) {
+                    tong += i;
+                    cacSo.push(i);
+                }
+            }
+
+            document.getElementById('tong_nguyento_ket_qua').value = tong;
+            showMessage('msg_tong_nguyento', `Các số nguyên tố nhỏ hơn ${n} là (${cacSo.join(', ')}). Tổng là: ${tong}.`);
+        }
+
+        /**
+         * PHIẾU 4 - BÀI 5: Quản lý điểm
+         * Tên hàm: QuanLyDiem
+         */
+        function QuanLyDiem() {
+            const toan = parseFloat(document.getElementById('diem_toan').value) || 0;
+            const van = parseFloat(document.getElementById('diem_van').value) || 0;
+            const ngoaiNgu = parseFloat(document.getElementById('diem_ngoai_ngu').value) || 0;
+            
+            if (toan < 0 || van < 0 || ngoaiNgu < 0) {
+                 showMessage('msg_quan_ly_diem', 'Điểm không được nhỏ hơn 0. Vui lòng kiểm tra lại.', true);
+                 document.getElementById('diem_tong').value = '';
+                 document.getElementById('diem_ket_qua').value = 'Lỗi';
+                 return;
+            }
+
+            const tongDiem = toan + van + ngoaiNgu;
+            
+            let ketQua = "Trượt";
+            const isDau = tongDiem >= 15 && (toan > 0 && van > 0 && ngoaiNgu > 0);
+
+            if (isDau) {
+                ketQua = "Đỗ";
+            }
+
+            document.getElementById('diem_tong').value = tongDiem.toFixed(2);
+            document.getElementById('diem_ket_qua').value = ketQua;
+            showMessage('msg_quan_ly_diem', `Tổng điểm: ${tongDiem.toFixed(2)}. Kết quả: ${ketQua}.`, !isDau);
+        }
+
+        // --- CÁC HÀM CŨ TỪ PHIẾU TRƯỚC (Giữ nguyên tên hàm để khớp với HTML) ---
+        function DemKyTuA() { /* Logic đã có ở trên */ }
+        function KiemTraWeb() { /* Logic đã có ở trên */ }
+        function DemKyTuChuCai() { /* Logic đã có ở trên */ }
+        function DemTu() { /* Logic đã có ở trên */ }
+        function ChuanHoaCau() { /* Logic đã có ở trên */ }
+        function TrichLayIdEmail() { /* Logic đã có ở trên */ }
+        function BoKyTuDacBiet() { /* Logic đã có ở trên */ }
+        function KiemTraSoLuongKyTu() { /* Logic đã có ở trên */ }
+        function KiemTraHoanVi() { /* Logic đã có ở trên */ }
+        function TimKyTuDaiNhat() { /* Logic đã có ở trên */ }
+        function Tong() { /* Logic đã có ở trên */ }
+        function DaoNguocMang() { /* Logic đã có ở trên */ }
+        function SapXepGiamDan() { /* Logic đã có ở trên */ }
+        function AnHopMau() { /* Logic đã có ở trên */ }
+        function HienHopMau() { /* Logic đã có ở trên */ }
+        function ThayDoiVanBan() { /* Logic đã có ở trên */ }
+        function DoiMauHover(color) { /* Logic đã có ở trên */ }
+        function CapNhatThoiGian() { /* Logic đã có ở trên */ }
+
+
+        // Khai báo lại các hàm cũ để tránh lỗi (Logic đã được định nghĩa ở trên)
+        
+        function DemKyTuA() {
+            const str = document.getElementById('chuoi_bai1').value;
+            let count = 0;
+            for (let i = 0; i < str.length; i++) {
+                if (str.charAt(i).toLowerCase() === 'a') {
+                    count++;
+                }
+            }
+            document.getElementById('ketqua_bai1').value = count;
+            showMessage('msg_bai1', `Đã đếm xong! Có ${count} ký tự 'a' (hoặc 'A') trong chuỗi.`);
+        }
+        
+        function KiemTraWeb() {
+            const xau = document.getElementById('chuoi_bai7_1').value;
+            const regex = /Web/; 
+            let ketQuaElement = document.getElementById('ketqua_bai7_1');
+
+            if (regex.test(xau)) {
+                ketQuaElement.value = "Trong chuỗi có chữ Web";
+                showMessage('msg_bai7_1', 'Tìm thấy từ "Web"!');
+            } else {
+                ketQuaElement.value = "Trong chuỗi không có chữ Web";
+                showMessage('msg_bai7_1', 'Không tìm thấy từ "Web"!', true);
+            }
+        }
+        
+        function DemKyTuChuCai() {
+            const str = document.getElementById('chuoi_bai2').value;
+            const matches = str.match(/[a-zA-Z]/g);
+            const count = matches ? matches.length : 0;
+            
+            document.getElementById('ketqua_bai2').value = count;
+            showMessage('msg_bai2', `Đã đếm xong! Có ${count} ký tự chữ cái trong chuỗi.`);
+        }
+        
+        function DemTu() {
+            const sentence = document.getElementById('cau_bai3').value.trim();
+            if (sentence === "") {
+                document.getElementById('sotu_bai3').value = 0;
+                showMessage('msg_bai3', 'Câu rỗng, số từ là 0.');
+                return;
+            }
+            const words = sentence.replace(/\s+/g, ' ').split(' ');
+            const wordCount = words.length;
+
+            document.getElementById('sotu_bai3').value = wordCount;
+            showMessage('msg_bai3', `Đã đếm xong! Có ${wordCount} từ trong câu.`);
+        }
+        
+        function ChuanHoaCau() {
+            let sentence = document.getElementById('cau_bai3').value;
+            sentence = sentence.trim().replace(/\s+/g, ' ');
+
+            if (sentence === "") {
+                document.getElementById('cau_chuanhoa_bai3').value = "";
+                showMessage('msg_bai3', 'Câu sau khi chuẩn hóa là chuỗi rỗng.', true);
+                return;
+            }
+
+            sentence = sentence.toLowerCase();
+            sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+
+            document.getElementById('cau_chuanhoa_bai3').value = sentence;
+            showMessage('msg_bai3', 'Đã chuẩn hóa câu thành công!');
+        }
+        
+        function TrichLayIdEmail() {
+            const email = document.getElementById('email_bai4').value.trim();
+            const regex = /^(.*?)(?=@)/;
+            const match = email.match(regex);
+            
+            let id = "Không tìm thấy ID hợp lệ";
+            if (match && match[1]) {
+                id = match[1];
+                showMessage('msg_bai4', `Đã trích xuất ID: ${id}`);
+            } else {
+                showMessage('msg_bai4', 'Email không hợp lệ. Vui lòng kiểm tra lại.', true);
+            }
+            
+            document.getElementById('id_bai4').value = id;
+        }
+        
+        function BoKyTuDacBiet() {
+            const str = document.getElementById('chuoi_bai5').value;
+            const cleanedStr = str.replace(/[^a-zA-Z0-9]/g, '');
+            
+            document.getElementById('ketqua_bai5').value = cleanedStr;
+            showMessage('msg_bai5', 'Đã chuẩn hóa chuỗi, loại bỏ ký tự đặc biệt.');
+        }
+        
+        function KiemTraSoLuongKyTu() {
+            const str = document.getElementById('chuoi_bai6').value;
+            const char1 = document.getElementById('ky_tu_1_bai6').value.charAt(0);
+            const char2 = document.getElementById('ky_tu_2_bai6').value.charAt(0);
+
+            if (!char1 || !char2) {
+                document.getElementById('ketqua_bai6').value = "Lỗi: Cần nhập 2 ký tự.";
+                showMessage('msg_bai6', 'Vui lòng nhập đủ 2 ký tự cần so sánh.', true);
+                return;
+            }
+
+            let count1 = 0;
+            let count2 = 0;
+            const lowerStr = str.toLowerCase();
+            const lowerChar1 = char1.toLowerCase();
+            const lowerChar2 = char2.toLowerCase();
+
+            for (let i = 0; i < str.length; i++) {
+                const current = lowerStr.charAt(i);
+                if (current === lowerChar1) {
+                    count1++;
+                } else if (current === lowerChar2) {
+                    count2++;
+                }
+            }
+            
+            const isSame = count1 === count2;
+            const result = `Ký tự 1 ('${char1}'): ${count1} lần. Ký tự 2 ('${char2}'): ${count2} lần. Số lượng ${isSame ? 'BẰNG nhau (TRUE)' : 'KHÔNG bằng nhau (FALSE)'}.`;
+            document.getElementById('ketqua_bai6').value = result;
+            showMessage('msg_bai6', isSame ? `Số lượng của '${char1}' và '${char2}' bằng nhau (${count1}).` : `Số lượng của '${char1}' và '${char2}' khác nhau.`, !isSame);
+        }
+        
+        function KiemTraHoanVi() {
+            const str1 = document.getElementById('chuoi_1_bai7').value.trim();
+            const str2 = document.getElementById('chuoi_2_bai7').value.trim();
+            
+            if (str1.length !== str2.length) {
+                document.getElementById('ketqua_bai7').value = "false (Độ dài khác nhau)";
+                showMessage('msg_bai7', 'Hai chuỗi có độ dài khác nhau nên không phải hoán vị.', true);
+                return;
+            }
+
+            const sortedStr1 = str1.split('').sort().join('');
+            const sortedStr2 = str2.split('').sort().join('');
+
+            const isAnagram = sortedStr1 === sortedStr2;
+            
+            document.getElementById('ketqua_bai7').value = isAnagram ? "true" : "false";
+            showMessage('msg_bai7', isAnagram ? 'Hai chuỗi là hoán vị của nhau (true).' : 'Hai chuỗi KHÔNG phải hoán vị của nhau (false).', !isAnagram);
+        }
+        
+        function TimKyTuDaiNhat() {
+            const str = document.getElementById('chuoi_bai8').value;
+            if (str.length === 0) {
+                document.getElementById('ketqua_bai8').value = "Chuỗi rỗng.";
+                showMessage('msg_bai8', 'Chuỗi rỗng.', true);
+                return;
+            }
+
+            const charCount = {};
+            let maxCount = 0;
+            let mostFrequentChar = '';
+            let firstIndex = -1;
+
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                charCount[char] = (charCount[char] || 0) + 1;
+
+                if (charCount[char] > maxCount) {
+                    maxCount = charCount[char];
+                    mostFrequentChar = char;
+                    firstIndex = str.indexOf(char); 
+                }
+            }
+
+            const result = `Ký tự: '${mostFrequentChar}' (Số lần: ${maxCount}). Vị trí đầu tiên: ${firstIndex}.`;
+            document.getElementById('ketqua_bai8').value = result;
+            showMessage('msg_bai8', `Đã tìm xong! Ký tự: '${mostFrequentChar}', ${maxCount} lần.`);
+        }
+        
+        function Tong() {
+            const st = document.getElementById('dayso_bai9').value;
+            const mang = st.split(',');
+            let tong = 0;
+
+            for (let i = 0; i < mang.length; i++) {
+                const so = parseInt(mang[i].trim());
+                if (!isNaN(so)) {
+                    tong += so;
+                }
+            }
+            
+            document.getElementById('ketqua_bai9').value = tong;
+            showMessage('msg_bai9', `Tính tổng thành công! Tổng là: ${tong}.`);
+        }
+        
+        function DaoNguocMang() {
+            const st = document.getElementById('dayso_bai10').value;
+            const mang = st.split(',').map(item => item.trim());
+            
+            const mangDaoNguoc = [...mang].reverse();
+            const result = mangDaoNguoc.join(', ');
+            
+            document.getElementById('ketqua_bai10').value = result;
+            showMessage('msg_bai10', `Đã đảo ngược mảng: ${result}.`);
+        }
+        
+        function SapXepGiamDan() {
+            const st = document.getElementById('dayso_bai11').value;
+            
+            const mangSo = st.split(',')
+                             .map(item => parseInt(item.trim()))
+                             .filter(num => !isNaN(num));
+
+            mangSo.sort((a, b) => b - a);
+
+            const result = mangSo.join(', ');
+
+            document.getElementById('ketqua_bai11').value = result;
+            showMessage('msg_bai11', `Đã sắp xếp mảng giảm dần: ${result}.`);
+        }
+        
+        function AnHopMau() {
+            document.getElementById('hop_mau_bai8').style.display = 'none';
+            showMessage('msg_bai8_dom', 'Hộp màu đã được Ẩn.');
+        }
+
+        function HienHopMau() {
+            document.getElementById('hop_mau_bai8').style.display = 'block';
+            showMessage('msg_bai8_dom', 'Hộp màu đã được Hiện.');
+        }
+        
+        function ThayDoiVanBan() {
+            const el = document.getElementById('van_ban_bai9');
+            el.textContent = el.textContent.toUpperCase();
+            el.style.color = 'red';
+            showMessage('msg_bai9_dom', 'Văn bản đã được thay đổi!');
+        }
+
+        function DoiMauHover(color) {
+            const box = document.getElementById('hop_mau_bai10');
+            box.style.backgroundColor = color;
+            showMessage('msg_bai10_dom', `Màu hộp đã chuyển sang ${color}.`);
+        }
+
+        function CapNhatThoiGian() {
+            const now = new Date();
+            const dateString = now.toLocaleDateString('en-US');
+            const timeString = now.toLocaleTimeString('en-US', {hour12: true});
+            
+            const displayTime = `${dateString} ${timeString}`;
+            
+            const el = document.getElementById('thoi_gian_bai11');
+            el.textContent = displayTime;
+            el.style.color = '#FFD700';
+            showMessage('msg_bai11_dom', 'Thời gian đã được cập nhật!');
+        }
+
+    </script>
+</head>
+
+<body class="p-8 bg-gray-50">
+
+    <header class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-indigo-700">TỔNG HỢP TẤT CẢ BÀI TẬP JAVASCRIPT & DOM</h1>
+        <p class="text-gray-600">File đã được cập nhật, bao gồm các bài tập từ Phiếu số 4 và **PHIẾU SỐ 3 (Bài 5)**.</p>
+    </header>
+
+    <div class="container mx-auto space-y-12">
+        
+        <!-- ============================================== -->
+        <!-- --- PHIẾU SỐ 3 (BÀI TẬP MỚI) --- -->
+        <!-- ============================================== -->
+        <h1 class="text-2xl font-bold text-gray-800 section-heading mt-8">BÀI TẬP PHIẾU SỐ 3 (BÀI 5)</h1>
+
+        <!-- PHIẾU 3 - BÀI 1: Hỏi tên và hiển thị lời chào -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 1: Lời Chào (Dùng DOM thay cho Prompt/Write)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Hỏi tên người sử dụng và hiển thị lời chào.</p>
+            <div id="msg_p3_b1" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b1_ten" class="w-1/3 font-medium text-gray-700">Nhập Họ Tên:</label>
+                    <input type="text" id="p3_b1_ten" value="Nguyễn Thị Ngọc" class="input-text w-2/3" placeholder="họ tên">
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="HoiTenVaChao()">Hiển thị Lời Chào</button>
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b1_ten').value=''; document.getElementById('p3_b1_ketqua').textContent='';">Xóa</button>
+                </div>
+                <p id="p3_b1_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </div>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 2: Kiểm tra tuổi -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 2: Kiểm Tra Tuổi (Người lớn/Trẻ con)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Tuổi >= 20: "người lớn", < 20: "trẻ con".</p>
+            <div id="msg_p3_b2" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b2_tuoi" class="w-1/3 font-medium text-gray-700">Mời bạn nhập vào tuổi:</label>
+                    <input type="number" id="p3_b2_tuoi" value="34" class="input-text w-2/3" placeholder="Tuổi">
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraTuoi()">Kiểm Tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b2_tuoi').value=''; document.getElementById('p3_b2_ketqua').textContent='';">Xóa</button>
+                </div>
+                <p id="p3_b2_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </div>
+        </div>
+        
+        <!-- PHIẾU 3 - BÀI 3: Kiểm tra chẵn lẻ -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 3: Kiểm Tra Chẵn Lẻ</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập số nguyên kiểm tra chẵn hay lẻ.</p>
+            <div id="msg_p3_b3" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b3_so" class="w-1/3 font-medium text-gray-700">Mời bạn nhập vào số nguyên:</label>
+                    <input type="number" id="p3_b3_so" value="13" class="input-text w-2/3" placeholder="Số nguyên">
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraChanLe()">Kiểm Tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b3_so').value=''; document.getElementById('p3_b3_ketqua').textContent='';">Xóa</button>
+                </div>
+                <p id="p3_b3_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </div>
+        </div>
+        
+        <!-- PHIẾU 3 - BÀI 4: Kiểm tra số nguyên tố -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 4: Kiểm Tra Số Nguyên Tố</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập số nguyên kiểm tra có phải là số nguyên tố không.</p>
+            <div id="msg_p3_b4" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b4_so" class="w-1/3 font-medium text-gray-700">Mời bạn nhập vào số nguyên:</label>
+                    <input type="number" id="p3_b4_so" value="17" class="input-text w-2/3" placeholder="Số nguyên">
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraNguyenTo()">Kiểm Tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b4_so').value=''; document.getElementById('p3_b4_ketqua').textContent='';">Xóa</button>
+                </div>
+                <p id="p3_b4_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </div>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 5: Tính tổng Harmonic S = 1 + 1/2 + ... + 1/n -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 5: Tính Tổng Chuỗi S = 1 + 1/2 + ... + 1/n</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập n, tính $S = \sum_{i=1}^{n}\frac{1}{i}$</p>
+            <div id="msg_p3_b5" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b5_n" class="w-1/3 font-medium text-gray-700">Nhập N (nguyên dương):</label>
+                    <input type="number" id="p3_b5_n" value="3" class="input-text w-2/3" placeholder="N">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b5_ketqua" class="w-1/3 font-medium text-gray-700">Tổng S:</label>
+                    <input type="text" id="p3_b5_ketqua" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TinhTongHarmonic()">Tính S</button>
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b5_n').value='3'; document.getElementById('p3_b5_ketqua').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 6: Tính tổng hai số a, b -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 6: Tính Tổng Hai Số A, B</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập hai số nguyên a, b tính tổng hai số.</p>
+            <div id="msg_p3_b6" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="nhap_p3_b6" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b6_a" class="w-1/3 font-medium text-gray-700">Số 1 (A):</label>
+                    <input type="text" id="p3_b6_a" name="a" value="13" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b6_b" class="w-1/3 font-medium text-gray-700">Số 2 (B):</label>
+                    <input type="text" id="p3_b6_b" name="b" value="25" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b6_tong" class="w-1/3 font-medium text-gray-700">Tổng:</label>
+                    <input type="text" id="p3_b6_tong" name="to" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tổng số" onclick="TinhTongHaiSo()" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+        
+        <!-- PHIẾU 3 - BÀI 7: Chọn giới tính -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 7: Lựa Chọn Giới Tính (Radio Button)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Cho phép người dùng lựa chọn trường giới tính và thông báo kết quả.</p>
+            <div id="msg_p3_b7" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form id="form_p3_b7" class="space-y-4">
+                <p class="font-medium text-gray-700">Giới Tính:</p>
+                <div class="flex space-x-6">
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="action" value="nam" class="form-radio text-indigo-600">
+                        <span class="ml-2">Nam</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="radio" name="action" value="nu" class="form-radio text-indigo-600">
+                        <span class="ml-2">Nữ</span>
+                    </label>
+                </div>
+                <input type="button" value="Kiểm tra" onClick="ChonGioiTinh()" class="btn-primary">
+                <p id="p3_b7_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 8: Đăng nhập kiểm tra -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 8: Kiểm Tra Đăng Nhập (Mặc định: administrator)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Kiểm tra nếu Tên Đăng nhập và Mật khẩu đều là "administrator" thì Đăng nhập thành công, ngược lại thất bại.</p>
+            <div id="msg_p3_b8" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b8" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b8_ten" class="w-1/3 font-medium text-gray-700">Tên Đăng nhập:</label>
+                    <input type="text" id="p3_b8_ten" name="ten" value="administrator" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b8_matkhau" class="w-1/3 font-medium text-gray-700">Mật khẩu:</label>
+                    <input type="text" id="p3_b8_matkhau" name="matkhau" value="administrator" class="input-text w-2/3">
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Đăng nhập" onclick="KiemTraDangNhap()" class="btn-primary">
+                    <input type="reset" value="Huỷ bỏ" class="btn-secondary">
+                </div>
+                <p id="p3_b8_ketqua" class="text-center text-lg font-bold text-indigo-600 pt-2 border-t mt-4">-- Kết quả hiển thị --</p>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 9: Lịch âm Can Chi -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 9: Chuyển Đổi Lịch Âm (Can Chi)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập năm sinh lịch dương, chuyển đổi sang năm Can Chi (Ví dụ: 2009 -> Kỷ Sửu).</p>
+            <div id="msg_p3_b9" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="nhap_p3_b9" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b9_nam" class="w-1/3 font-medium text-gray-700">Nhập năm sinh:</label>
+                    <input type="number" id="p3_b9_nam" name="nam" value="2009" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b9_ketqua" class="w-1/3 font-medium text-gray-700">Năm Can Chi:</label>
+                    <input type="text" id="p3_b9_ketqua" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Chuyển đổi" onclick="ChuyenDoiLichAm()" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 10: Sắp xếp Bubble Sort (Tăng dần, 3 số) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 10: Sắp Xếp Bubble Sort (Tăng Dần - 3 Số)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập 3 số, sắp xếp theo thứ tự tăng dần bằng Bubble Sort.</p>
+            <div id="msg_p3_b10" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="frm1" id="form_p3_b10" class="space-y-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div><label for="txt1_p3_b10" class="text-sm">Số 1</label><input type="text" id="txt1_p3_b10" name="txt1" value="5" class="input-text"></div>
+                    <div><label for="txt2_p3_b10" class="text-sm">Số 2</label><input type="text" id="txt2_p3_b10" name="txt2" value="2" class="input-text"></div>
+                    <div><label for="txt3_p3_b10" class="text-sm">Số 3</label><input type="text" id="txt3_p3_b10" name="txt3" value="8" class="input-text"></div>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Sắp xếp" onclick="SapXepTangDan3()" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 11: Sắp xếp Bubble Sort (Giảm dần, 6 số) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 11: Sắp Xếp Bubble Sort (Giảm Dần - 6 Số)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập 6 số, sắp xếp theo thứ tự giảm dần bằng Bubble Sort.</p>
+            <div id="msg_p3_b11" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="frm1" id="form_p3_b11" class="space-y-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div><label for="txt1_p3_b11" class="text-sm">Số 1</label><input type="text" id="txt1_p3_b11" name="txt1" value="10" class="input-text"></div>
+                    <div><label for="txt2_p3_b11" class="text-sm">Số 2</label><input type="text" id="txt2_p3_b11" name="txt2" value="1" class="input-text"></div>
+                    <div><label for="txt3_p3_b11" class="text-sm">Số 3</label><input type="text" id="txt3_p3_b11" name="txt3" value="7" class="input-text"></div>
+                    <div><label for="txt4_p3_b11" class="text-sm">Số 4</label><input type="text" id="txt4_p3_b11" name="txt4" value="4" class="input-text"></div>
+                    <div><label for="txt5_p3_b11" class="text-sm">Số 5</label><input type="text" id="txt5_p3_b11" name="txt5" value="9" class="input-text"></div>
+                    <div><label for="txt6_p3_b11" class="text-sm">Số 6</label><input type="text" id="txt6_p3_b11" name="txt6" value="2" class="input-text"></div>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Sắp xếp" onclick="SapXepGiamDan6()" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 12: Giải phương trình bậc 2 -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 12: Giải Phương Trình Bậc 2 ($ax^{2}+bx+c=0$)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập a, b, c. Tính nghiệm x1, x2.</p>
+            <div id="msg_p3_b12" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="MT" class="space-y-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div><label for="p3_b12_a" class="text-sm">Số A</label><input type="text" id="p3_b12_a" name="sol" value="1" class="input-text"></div>
+                    <div><label for="p3_b12_b" class="text-sm">Số B</label><input type="text" id="p3_b12_b" name="so2" value="-3" class="input-text"></div>
+                    <div><label for="p3_b12_c" class="text-sm">Số C</label><input type="text" id="p3_b12_c" name="so3" value="2" class="input-text"></div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="w-1/2"><label for="p3_b12_x1" class="text-sm">Nghiệm x1</label><input type="text" id="p3_b12_x1" name="kq" class="input-text bg-gray-100" readonly></div>
+                    <div class="w-1/2"><label for="p3_b12_x2" class="text-sm">Nghiệm x2</label><input type="text" id="p3_b12_x2" name="kq1" class="input-text bg-gray-100" readonly></div>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" onClick="GiaiPhuongTrinhBac2();" value="Thực hiện" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 13: Tính giá trị hàm số Y (Điều kiện) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 13: Tính Giá Trị Hàm Số Y (Điều kiện)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $Y=x^{3}$ nếu $x\leq1$; $Y=\frac{x-3}{x+6}$ nếu $x>1$.</p>
+            <div id="msg_p3_b13" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b13" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b13_x" class="w-1/3 font-medium text-gray-700">X=</label>
+                    <input type="text" id="p3_b13_x" name="txt" value="4" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b13_y" class="w-1/3 font-medium text-gray-700">Y=</label>
+                    <input type="text" id="p3_b13_y" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhGiaTriHamSoY();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 14: Tính giá trị hàm số Y (Tổng lũy thừa) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 14: Tính Giá Trị Hàm Số Y (Tổng Lũy Thừa)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $Y=\sum_{i=1}^{20}x$ nếu $x>0$; $Y=\frac{\sum_{i=1}^{n}x^{i}}{3}$ nếu $x\leq0$ (Giả định $n=10$).</p>
+            <div id="msg_p3_b14" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b14" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b14_x" class="w-1/3 font-medium text-gray-700">X=</label>
+                    <input type="text" id="p3_b14_x" name="txt" value="-1" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b14_y" class="w-1/3 font-medium text-gray-700">Y=</label>
+                    <input type="text" id="p3_b14_y" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhGiaTriHamSoY2();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 15: Tính giá trị hàm số Y (Giai thừa/Mũ) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 15: Tính Giá Trị Hàm Số Y (Giai Thừa/Mũ)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $Y=x!$ nếu $x>0$; $Y=\frac{2^{x}}{3}$ nếu $x\leq0$.</p>
+            <div id="msg_p3_b15" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b15" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b15_x" class="w-1/3 font-medium text-gray-700">X=</label>
+                    <input type="number" id="p3_b15_x" name="txt" value="5" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b15_y" class="w-1/3 font-medium text-gray-700">Y=</label>
+                    <input type="text" id="p3_b15_y" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhGiaTriHamSoY3();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 16: Tính giá trị hàm số y và z (Biểu thức phức tạp) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 16: Tính Giá Trị Hàm Số Y và Z</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $y=\frac{\sqrt{x^{2}+1}+sin^{2}(x)}{3e^{2x}+1}$ và $z=2^{x}+Log_{4}(|x|+1)$.</p>
+            <div id="msg_p3_b16" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b16" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b16_x" class="w-1/3 font-medium text-gray-700">X=</label>
+                    <input type="text" id="p3_b16_x" name="txt" value="1.5" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b16_y" class="w-1/3 font-medium text-gray-700">Y=</label>
+                    <input type="text" id="p3_b16_y" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b16_z" class="w-1/3 font-medium text-gray-700">Z=</label>
+                    <input type="text" id="p3_b16_z" name="kq1" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhHamSoYZ();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+        
+        <!-- PHIẾU 3 - BÀI 17: Tính tổng cấp số cộng Fx = 1 + 4 + ... + (3n+1) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 17: Tính Tổng Cấp Số Cộng Fx</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $Fx=1+4+7+10+...+(3n+1)$ (n được nhập).</p>
+            <div id="msg_p3_b17" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b17" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b17_n" class="w-1/3 font-medium text-gray-700">N=</label>
+                    <input type="number" id="p3_b17_n" name="txt" value="3" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b17_fx" class="w-1/3 font-medium text-gray-700">Fx=</label>
+                    <input type="text" id="p3_b17_fx" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhTongCapSoCong();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 18: Tính tổng phân số lẻ Fx = 1/1 + 1/3 + ... + 1/(2n-1) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 18: Tính Tổng Phân Số Lẻ Fx</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $Fx=\frac{1}{1}+\frac{1}{3}+\frac{1}{5}+...+\frac{1}{2n-1}$ (n được nhập).</p>
+            <div id="msg_p3_b18" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b18" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b18_n" class="w-1/3 font-medium text-gray-700">N=</label>
+                    <input type="number" id="p3_b18_n" name="txt" value="3" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b18_fx" class="w-1/3 font-medium text-gray-700">Fx=</label>
+                    <input type="text" id="p3_b18_fx" name="kq" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhTongPhanSoLe();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 19: Tính S = 1 - x/3 + x^2/5 - ... + (-1)^n * x^n / (2n+1) -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 19: Tính Tổng S (Mẫu số lẻ)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $S=1-\frac{x}{3}+\frac{x^{2}}{5}-...+\frac{(-1)^{n}x^{n}}{2n+1}$ (n, x được nhập, n nguyên dương).</p>
+            <div id="msg_p3_b19" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b19" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label for="p3_b19_n" class="text-sm">N=</label><input type="number" id="p3_b19_n" value="3" class="input-text"></div>
+                    <div><label for="p3_b19_x" class="text-sm">X=</label><input type="text" id="p3_b19_x" value="1" class="input-text"></div>
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b19_s" class="w-1/3 font-medium text-gray-700">S=</label>
+                    <input type="text" id="p3_b19_s" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhTongLuyThuaPQL();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 20: Tính S = 1 - x/2 + x^2/4 - ... + (-1)^n * x^n / 2n -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 20: Tính Tổng S (Mẫu số chẵn)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $S=1-\frac{x}{2}+\frac{x^{2}}{4}-...+\frac{(-1)^{n}x^{n}}{2n}$ (n, x được nhập, n nguyên dương).</p>
+            <div id="msg_p3_b20" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b20" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label for="p3_b20_n" class="text-sm">N=</label><input type="number" id="p3_b20_n" value="3" class="input-text"></div>
+                    <div><label for="p3_b20_x" class="text-sm">X=</label><input type="text" id="p3_b20_x" value="1" class="input-text"></div>
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b20_s" class="w-1/3 font-medium text-gray-700">S=</label>
+                    <input type="text" id="p3_b20_s" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhTongLuyThuaPQChan();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+
+        <!-- PHIẾU 3 - BÀI 21: Tính S2 = 1/2^2 - 1/4^2 + ... + (-1)^(n-1) / (2n)^2 -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 21: Tính Tổng S2 (Bình phương chẵn)</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> $S2=\frac{1}{2^{2}}-\frac{1}{4^{2}}+\frac{1}{6^{2}}-...+\frac{(-1)^{n-1}}{(2n)^{2}}$ (n được nhập, n nguyên dương).</p>
+            <div id="msg_p3_b21" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <form name="form1_p3_b21" class="space-y-4">
+                <div class="flex items-center">
+                    <label for="p3_b21_n" class="w-1/3 font-medium text-gray-700">N=</label>
+                    <input type="number" id="p3_b21_n" value="3" class="input-text w-2/3">
+                </div>
+                <div class="flex items-center">
+                    <label for="p3_b21_s" class="w-1/3 font-medium text-gray-700">S2=</label>
+                    <input type="text" id="p3_b21_s" class="input-text w-2/3 bg-gray-100" readonly>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <input type="button" value="Tính" onClick="TinhTongPhanSoBinhPhuong();" class="btn-primary">
+                    <input type="reset" value="Xóa" class="btn-secondary">
+                </div>
+            </form>
+        </div>
+        
+        <!-- PHIẾU 3 - BÀI 22: Máy tính điện tử -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài 22: Máy Tính Điện Tử Đơn Giản</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Thực hiện các phép tính cơ bản (+, -, *, /) cho hai số A và B.</p>
+            <div id="msg_p3_b22" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-5 gap-4 items-center">
+                    <div class="col-span-2">
+                        <label for="p3_b22_a" class="text-sm">Số A</label>
+                        <input type="text" id="p3_b22_a" value="14" class="input-text">
+                    </div>
+                    <div class="col-span-1">
+                        <label for="p3_b22_phep_toan" class="text-sm">Phép toán</label>
+                        <select id="p3_b22_phep_toan" class="input-text px-1">
+                            <option value="+">+</option>
+                            <option value="-">-</option>
+                            <option value="*">*</option>
+                            <option value="/">/</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label for="p3_b22_b" class="text-sm">Số B</label>
+                        <input type="text" id="p3_b22_b" value="2" class="input-text">
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="font-medium text-gray-700 w-1/5">Kết quả =</span>
+                    <input type="text" id="p3_b22_ketqua" class="input-text w-3/5 bg-gray-100 font-bold" readonly>
+                    <button class="btn-primary w-1/5" onclick="TinhToan()">=</button>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-secondary" onclick="document.getElementById('p3_b22_a').value='14'; document.getElementById('p3_b22_b').value='2'; document.getElementById('p3_b22_ketqua').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- --- BÀI TẬP TỪ PHIẾU SỐ 4 (Đã giữ nguyên) --- -->
+        <!-- ============================================== -->
+        <h1 class="text-2xl font-bold text-gray-800 section-heading mt-8">BÀI TẬP TỪ PHIẾU SỐ 4</h1>
+
+        <!-- PHIẾU 4 - BÀI 1: Tính tiền Karaoke -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài P4-1: Tính Tiền Karaoke</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Giá trước 18h: 40k/h, sau 18h: 60k/h.</p>
+            <div id="msg_karaoke" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="karaoke_gio_vao" class="w-1/3 font-medium text-gray-700">Giờ vào (HH:MM):</label><input type="text" id="karaoke_gio_vao" value="16:00" class="input-text w-2/3" placeholder="Ví dụ: 16:30"></div>
+                <div class="flex items-center"><label for="karaoke_gio_ra" class="w-1/3 font-medium text-gray-700">Giờ ra (HH:MM):</label><input type="text" id="karaoke_gio_ra" value="19:30" class="input-text w-2/3" placeholder="Ví dụ: 19:00"></div>
+                <div class="flex items-center"><label for="karaoke_tong_tien" class="w-1/3 font-medium text-gray-700">Tổng tiền:</label><input type="text" id="karaoke_tong_tien" class="input-text w-2/3 bg-gray-100 font-bold" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TinhTienKaraoke()">Tính</button>
+                    <button class="btn-secondary" onclick="document.getElementById('karaoke_gio_vao').value='16:00'; document.getElementById('karaoke_gio_ra').value='19:30'; document.getElementById('karaoke_tong_tien').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PHIẾU 4 - BÀI 2: Tính tiền Taxi -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài P4-2: Tính Tiền Taxi</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> 1-10km: 15k/km; 11-50km: 12k/km; >50km: 9k/km.</p>
+            <div id="msg_taxi" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="taxi_so_km" class="w-1/3 font-medium text-gray-700">Số km đã đi được:</label><input type="number" id="taxi_so_km" value="55" class="input-text w-2/3" placeholder="Nhập số km"></div>
+                <div class="flex items-center"><label for="taxi_tien_thanh_toan" class="w-1/3 font-medium text-gray-700">Tiền thanh toán:</label><input type="text" id="taxi_tien_thanh_toan" class="input-text w-2/3 bg-gray-100 font-bold" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TinhTienTaxi()">Tính</button>
+                    <button class="btn-secondary" onclick="document.getElementById('taxi_so_km').value='55'; document.getElementById('taxi_tien_thanh_toan').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PHIẾU 4 - BÀI 3: Tính tổng các số lẻ nhỏ hơn n -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài P4-3: Tính Tổng Các Số Lẻ Nhỏ Hơn N</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập n. Tính tổng các số lẻ nhỏ hơn n (Ví dụ: n=6, Tổng = 9).</p>
+            <div id="msg_tong_le" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="tong_le_n" class="w-1/3 font-medium text-gray-700">Nhập N:</label><input type="number" id="tong_le_n" value="6" class="input-text w-2/3" placeholder="Nhập n"></div>
+                <div class="flex items-center"><label for="tong_le_ket_qua" class="w-1/3 font-medium text-gray-700">Tổng dãy số:</label><input type="text" id="tong_le_ket_qua" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TinhTongSoLe()">Tính</button>
+                    <button class="btn-secondary" onclick="document.getElementById('tong_le_n').value='6'; document.getElementById('tong_le_ket_qua').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PHIẾU 4 - BÀI 4: Tính tổng các số nguyên tố nhỏ hơn n -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài P4-4: Tính Tổng Các Số Nguyên Tố Nhỏ Hơn N</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Nhập n. Tính tổng các số nguyên tố nhỏ hơn n (Ví dụ: n=8, Tổng = 17).</p>
+            <div id="msg_tong_nguyento" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="tong_nguyento_n" class="w-1/3 font-medium text-gray-700">Nhập N:</label><input type="number" id="tong_nguyento_n" value="8" class="input-text w-2/3" placeholder="Nhập n"></div>
+                <div class="flex items-center"><label for="tong_nguyento_ket_qua" class="w-1/3 font-medium text-gray-700">Tổng dãy số:</label><input type="text" id="tong_nguyento_ket_qua" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TinhTongSoNguyenTo()">Tính</button>
+                    <button class="btn-secondary" onclick="document.getElementById('tong_nguyento_n').value='8'; document.getElementById('tong_nguyento_ket_qua').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PHIẾU 4 - BÀI 5: Quản lý điểm -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài P4-5: Quản Lý Điểm Học Sinh</h2>
+            <p class="text-sm text-gray-500 mb-4"><strong>Yêu cầu:</strong> Đỗ nếu (Tổng điểm >= 15 VÀ không có môn nào = 0). Ngược lại Trượt.</p>
+            <div id="msg_quan_ly_diem" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="grid grid-cols-3 gap-4">
+                    <div><label for="diem_toan" class="text-sm font-medium text-gray-700 block mb-1">Điểm Toán:</label><input type="number" id="diem_toan" value="6" class="input-text" min="0" max="10"></div>
+                    <div><label for="diem_van" class="text-sm font-medium text-gray-700 block mb-1">Điểm Văn:</label><input type="number" id="diem_van" value="5" class="input-text" min="0" max="10"></div>
+                    <div><label for="diem_ngoai_ngu" class="text-sm font-medium text-gray-700 block mb-1">Điểm Ngoại ngữ:</label><input type="number" id="diem_ngoai_ngu" value="4.5" class="input-text" min="0" max="10"></div>
+                </div>
+                <div class="flex items-center space-x-4 pt-2">
+                    <div class="w-1/2 flex items-center"><label for="diem_tong" class="w-1/3 font-medium text-gray-700">Tổng điểm:</label><input type="text" id="diem_tong" class="input-text w-2/3 bg-gray-100 font-bold" readonly></div>
+                    <div class="w-1/2 flex items-center"><label for="diem_ket_qua" class="w-1/3 font-medium text-gray-700">Kết quả:</label><input type="text" id="diem_ket_qua" class="input-text w-2/3 bg-gray-100 font-bold" readonly></div>
+                </div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="QuanLyDiem()">Tính</button>
+                    <button class="btn-secondary" onclick="document.getElementById('diem_toan').value='6'; document.getElementById('diem_van').value='5'; document.getElementById('diem_ngoai_ngu').value='4.5'; document.getElementById('diem_tong').value=''; document.getElementById('diem_ket_qua').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- --- BÀI TẬP TỪ PHIẾU CŨ (Đã giữ nguyên) --- -->
+        <!-- ============================================== -->
+        <h1 class="text-2xl font-bold text-gray-800 section-heading mt-8">BÀI TẬP TỪ PHIẾU CŨ (Chuỗi/Mảng/DOM)</h1>
+
+        <!-- --- BÀI TẬP CŨ 1: Đếm Ký Tự 'A' trong Chuỗi --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 1: Đếm Ký Tự 'A'</h2>
+            <div id="msg_bai1" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai1" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label><input type="text" id="chuoi_bai1" value="Chào các bạn anh em" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai1" class="w-1/3 font-medium text-gray-700">Số ký tự 'a':</label><input type="text" id="ketqua_bai1" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemKyTuA()">Đếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai1').value=''; document.getElementById('ketqua_bai1').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP CŨ 2: Kiểm tra từ "Web" (Regex) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 2: Kiểm tra từ "Web" (Regex)</h2>
+            <div id="msg_bai7_1" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai7_1" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label><input type="text" id="chuoi_bai7_1" value="Chào mừng đến Website của chúng tôi" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai7_1" class="w-1/3 font-medium text-gray-700">Kết quả:</label><input type="text" id="ketqua_bai7_1" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraWeb()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai7_1').value=''; document.getElementById('ketqua_bai7_1').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 3: Đếm Ký Tự là Chữ Cái --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 3: Đếm Ký Tự là Chữ Cái</h2>
+            <div id="msg_bai2" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai2" class="w-1/3 font-medium text-gray-700">Nhập chuỗi:</label><input type="text" id="chuoi_bai2" value="var st=abc123@com" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai2" class="w-1/3 font-medium text-gray-700">Số ký tự chữ cái:</label><input type="text" id="ketqua_bai2" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemKyTuChuCai()">Đếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai2').value=''; document.getElementById('ketqua_bai2').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 4: Đếm từ và Chuẩn hóa câu --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 4: Đếm từ và Chuẩn hóa câu</h2>
+            <div id="msg_bai3" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="cau_bai3" class="w-1/3 font-medium text-gray-700">Câu nhập vào:</label><input type="text" id="cau_bai3" value=" ví  dụ  mừng  đã  có. " class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="sotu_bai3" class="w-1/3 font-medium text-gray-700">Số từ:</label><input type="text" id="sotu_bai3" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex items-center"><label for="cau_chuanhoa_bai3" class="w-1/3 font-medium text-gray-700">Câu đã chuẩn hóa:</label><input type="text" id="cau_chuanhoa_bai3" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DemTu()">Đếm từ</button>
+                    <button class="btn-primary" onclick="ChuanHoaCau()">Xuất câu (Chuẩn hóa)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 5: Trích Lấy ID Email --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 5: Trích Lấy ID Email</h2>
+            <div id="msg_bai4" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="email_bai4" class="w-1/3 font-medium text-gray-700">Nhập Email:</label><input type="text" id="email_bai4" value="rayy@example.com" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="id_bai4" class="w-1/3 font-medium text-gray-700">ID là:</label><input type="text" id="id_bai4" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TrichLayIdEmail()">Tách ID</button>
+                    <button class="btn-secondary" onclick="document.getElementById('email_bai4').value=''; document.getElementById('id_bai4').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 6: Bỏ Ký Tự Đặc Biệt --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 6: Bỏ Ký Tự Đặc Biệt</h2>
+            <div id="msg_bai5" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai5" class="w-1/3 font-medium text-gray-700">Nhập chuỗi Ban đầu:</label><input type="text" id="chuoi_bai5" value="\^!1+2/3*2:2-3/4*^1" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai5" class="w-1/3 font-medium text-gray-700">Chuỗi sau khi bỏ KT đặc biệt:</label><input type="text" id="ketqua_bai5" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="BoKyTuDacBiet()">Chuẩn hóa</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai5').value=''; document.getElementById('ketqua_bai5').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 7: Kiểm tra Số Lượng Ký Tự --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 7: Kiểm tra Số Lượng Ký Tự</h2>
+            <div id="msg_bai6" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai6" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi:</label><input type="text" id="chuoi_bai6" value="st='hoc Java that vi dieu'" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ky_tu_1_bai6" class="w-1/3 font-medium text-gray-700">Ký tự 1 (ví dụ: h):</label><input type="text" id="ky_tu_1_bai6" value="h" class="input-text w-2/3" maxlength="1"></div>
+                <div class="flex items-center"><label for="ky_tu_2_bai6" class="w-1/3 font-medium text-gray-700">Ký tự 2 (ví dụ: a):</label><input type="text" id="ky_tu_2_bai6" value="a" class="input-text w-2/3" maxlength="1"></div>
+                <div class="flex items-center"><label for="ketqua_bai6" class="w-1/3 font-medium text-gray-700">Kết quả:</label><input type="text" id="ketqua_bai6" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraSoLuongKyTu()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai6').value=''; document.getElementById('ketqua_bai6').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP CŨ 8: Kiểm tra Chuỗi Hoán Vị (Anagram) --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 8: Kiểm tra Chuỗi Hoán Vị (Anagram)</h2>
+            <div id="msg_bai7" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_1_bai7" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi 1:</label><input type="text" id="chuoi_1_bai7" value="abcd" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="chuoi_2_bai7" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi 2:</label><input type="text" id="chuoi_2_bai7" value="cbad" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai7" class="w-1/3 font-medium text-gray-700">Kết quả:</label><input type="text" id="ketqua_bai7" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="KiemTraHoanVi()">Kiểm tra</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_1_bai7').value=''; document.getElementById('chuoi_2_bai7').value=''; document.getElementById('ketqua_bai7').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP CŨ 9: Tìm Ký Tự Xuất Hiện Nhiều Nhất --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 9: Tìm Ký Tự Xuất Hiện Nhiều Nhất</h2>
+            <div id="msg_bai8" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="chuoi_bai8" class="w-1/3 font-medium text-gray-700">Nhập Chuỗi:</label><input type="text" id="chuoi_bai8" value="st1='abcdebcda'" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai8" class="w-1/3 font-medium text-gray-700">Thông báo kết quả:</label><input type="text" id="ketqua_bai8" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="TimKyTuDaiNhat()">Tìm kiếm</button>
+                    <button class="btn-secondary" onclick="document.getElementById('chuoi_bai8').value=''; document.getElementById('ketqua_bai8').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 10: Tính Tổng Giá Trị Mảng Số --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 10: Tính Tổng Giá Trị Mảng Số</h2>
+            <div id="msg_bai9" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="dayso_bai9" class="w-1/3 font-medium text-gray-700">Nhập dãy số:</label><input type="text" id="dayso_bai9" value="1, 3, 5, 7, 9" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai9" class="w-1/3 font-medium text-gray-700">Tổng dãy số:</label><input type="text" id="ketqua_bai9" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="Tong()">Tính Tổng</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai9').value=''; document.getElementById('ketqua_bai9').value='';">Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 11: In Mảng Ngược Lại --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 11: In Mảng Ngược Lại</h2>
+            <div id="msg_bai10" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="dayso_bai10" class="w-1/3 font-medium text-gray-700">Nhập mảng:</label><input type="text" id="dayso_bai10" value="4,2,3,7,9" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai10" class="w-1/3 font-medium text-gray-700">Mảng đảo ngược:</label><input type="text" id="ketqua_bai10" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="DaoNguocMang()">Đảo Ngược</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai10').value=''; document.getElementById('ketqua_bai10').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 12: Sắp Xếp Mảng Giảm Dần --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 12: Sắp Xếp Mảng Giảm Dần</h2>
+            <div id="msg_bai11" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="space-y-4">
+                <div class="flex items-center"><label for="dayso_bai11" class="w-1/3 font-medium text-gray-700">Nhập mảng:</label><input type="text" id="dayso_bai11" value="3,1,5,2,4" class="input-text w-2/3"></div>
+                <div class="flex items-center"><label for="ketqua_bai11" class="w-1/3 font-medium text-gray-700">Mảng sắp xếp giảm dần:</label><input type="text" id="ketqua_bai11" class="input-text w-2/3 bg-gray-100" readonly></div>
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button class="btn-primary" onclick="SapXepGiamDan()">Sắp xếp</button>
+                    <button class="btn-secondary" onclick="document.getElementById('dayso_bai11').value=''; document.getElementById('ketqua_bai11').value='';">Xóa</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP CŨ 13 (DOM): Ẩn Hiện Hộp Màu --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 13 (DOM): Ẩn Hiện Hộp Màu</h2>
+            <div id="msg_bai8_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <div id="hop_mau_bai8" class="w-32 h-32 bg-purple-500 border-4 border-purple-800 rounded-lg shadow-lg"></div>
+                <div class="space-x-4">
+                    <button class="btn-primary bg-red-500 hover:bg-red-600" onclick="AnHopMau()">Ẩn</button>
+                    <button class="btn-primary bg-green-500 hover:bg-green-600" onclick="HienHopMau()">Hiện</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 14 (DOM): Thay Đổi Văn Bản --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 14 (DOM): Thay Đổi Văn Bản</h2>
+            <div id="msg_bai9_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <p id="van_ban_bai9" class="text-2xl font-bold text-gray-700 transition-all duration-300">Chào các bạn</p>
+                <button class="btn-primary" onclick="ThayDoiVanBan()">Thay đổi</button>
+            </div>
+        </div>
+
+        <!-- --- BÀI TẬP CŨ 15 (DOM): Đổi Màu Hộp Khi Hover --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 15 (DOM): Đổi Màu Hộp Khi Hover</h2>
+            <div id="msg_bai10_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <div id="hop_mau_bai10" class="w-32 h-32 bg-white border-2 border-gray-300 rounded-lg shadow-md transition-all duration-300"></div>
+                <div class="space-x-4">
+                    <button class="btn-primary bg-red-500 hover:bg-red-600" onmouseover="DoiMauHover('red')" onmouseout="DoiMauHover('white')">Đổi màu đỏ</button>
+                    <button class="btn-primary bg-yellow-500 hover:bg-yellow-600" onmouseover="DoiMauHover('yellow')" onmouseout="DoiMauHover('white')">Đổi màu vàng</button>
+                    <button class="btn-primary bg-green-500 hover:bg-green-600" onmouseover="DoiMauHover('green')" onmouseout="DoiMauHover('white')">Đổi màu xanh</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- --- BÀI TẬP CŨ 16 (DOM): Cập Nhật Thời Gian Hiện Tại --- -->
+        <div class="exercise-card bg-white p-6 rounded-xl">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Bài Cũ 16 (DOM): Cập Nhật Thời Gian Hiện Tại</h2>
+            <div id="msg_bai11_dom" class="hidden p-3 rounded-lg text-sm mb-4 transition-all duration-300" role="alert"></div>
+            <div class="flex flex-col items-center space-y-4 pt-2">
+                <p id="thoi_gian_bai11" class="text-2xl font-mono font-bold text-gray-700">-- Chờ cập nhật --</p>
+                <button class="btn-primary" onclick="CapNhatThoiGian()">Cập nhật thời gian</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="text-center mt-10 p-4 text-gray-500 text-sm">
+        <p>Bản quyền &copy; Tổng hợp tất cả bài tập JavaScript & DOM</p>
+    </footer>
+
+    <!-- Khởi tạo thời gian ban đầu khi tải trang -->
+    <script>
+        CapNhatThoiGian();
+        setInterval(CapNhatThoiGian, 1000); // Tùy chọn: Tự động cập nhật mỗi giây
+    </script>
+</body>
+</html>
